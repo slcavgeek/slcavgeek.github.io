@@ -1,0 +1,739 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Plen</title>
+<meta name="description" content="Plen: the social app for avgeeks and plane spotters.">
+<meta name="theme-color" content="#f2f1ec">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ffc917'/%3E%3Cpath d='M8 36l20-4 10-18h6l-5 17 15-3 4-6h4l-2 10 2 10h-4l-4-6-15-3 5 17h-6L28 40 8 36z' fill='%23141414' transform='rotate(-8 32 32)'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#f2f1ec;--card:#fff;--ink:#141414;--gray:#6d6d68;--rule:#dedcd4;--yel:#ffc917;--red:#d4301f;--ok:#1d7a3a}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--paper);color:var(--ink);font-family:Archivo,system-ui,sans-serif;font-size:16px;line-height:1.45}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input,textarea{font:inherit;color:inherit}
+img{display:block;max-width:100%}
+.mono{font-family:"IBM Plex Mono",monospace;font-size:.92em}
+
+/* layout */
+.app{display:grid;grid-template-columns:240px minmax(0,620px);gap:28px;max-width:920px;margin:0 auto;padding:0 16px}
+.side{position:sticky;top:0;height:100vh;padding:22px 0;display:flex;flex-direction:column;gap:4px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-stretch:75%;font-size:34px;text-transform:uppercase;letter-spacing:-.01em;margin:0 0 18px 6px}
+.logo i{width:34px;height:34px;border-radius:9px;background:var(--yel);display:grid;place-items:center}
+.side a.nav{display:flex;align-items:center;gap:14px;padding:10px 12px;border-radius:8px;font-size:18px}
+.side a.nav:hover{background:#e8e6df}
+.side a.nav.on{font-weight:800}
+.side .postbtn{margin-top:14px}
+.side .mebox{margin-top:auto;display:flex;align-items:center;gap:10px;padding:10px;border-radius:8px}
+.side .mebox:hover{background:#e8e6df}
+.side .mebox span:not(.av){min-width:0;flex:1;font-size:14px;line-height:1.25;overflow:hidden;text-overflow:ellipsis}
+.side .mebox small{display:block;color:var(--gray)}
+main{min-height:100vh;border-left:1px solid var(--rule);border-right:1px solid var(--rule);padding-bottom:90px}
+.mtop,.bottom{display:none}
+@media(max-width:760px){
+  .app{display:block;padding:0}
+  .side{display:none}
+  main{border:0}
+  .mtop{display:flex;position:sticky;top:0;z-index:5;background:rgba(242,241,236,.94);backdrop-filter:blur(8px);align-items:center;justify-content:space-between;padding:10px 16px;border-bottom:1px solid var(--rule)}
+  .mtop .logo{margin:0;font-size:28px}.mtop .logo i{width:28px;height:28px}
+  .bottom{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:5;background:var(--paper);border-top:1px solid var(--rule);padding:6px 0 calc(6px + env(safe-area-inset-bottom))}
+  .bottom a{flex:1;display:flex;flex-direction:column;align-items:center;font-size:11px;color:var(--gray);padding:4px 0}
+  .bottom a.on{color:var(--ink);font-weight:700}
+  .bottom a.big i{background:var(--yel);border-radius:10px;width:44px;height:30px;display:grid;place-items:center}
+}
+svg.ic{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* bits */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:700;padding:10px 18px;border-radius:999px;border:1px solid var(--ink);background:var(--card);white-space:nowrap}
+.btn.yel{background:var(--yel);border-color:var(--yel);color:var(--ink)}
+.btn.dark{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn.sm{padding:6px 14px;font-size:14px}
+.btn.wide{width:100%}
+.btn:disabled{opacity:.45;cursor:default}
+.av{border-radius:50%;flex:none;object-fit:cover;background:#ccc;display:grid;place-items:center;color:#fff;font-weight:800;text-transform:uppercase}
+.head{position:sticky;top:0;z-index:4;background:rgba(242,241,236,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--rule);padding:14px 16px}
+@media(max-width:760px){.head{top:57px}}
+.head h1{font-size:22px;font-weight:800;font-stretch:80%;text-transform:uppercase;display:flex;align-items:center;gap:10px}
+.head h1 a{font-size:22px;line-height:1}
+.tabs{display:flex;border-bottom:1px solid var(--rule)}
+.tabs button,.tabs a{flex:1;padding:13px 0;text-align:center;color:var(--gray);border-bottom:3px solid transparent;margin-bottom:-1px}
+.tabs .on{color:var(--ink);font-weight:800;border-color:var(--yel)}
+.demo{background:var(--ink);color:#fff;font-size:13px;padding:8px 16px;text-align:center}
+.demo a{text-decoration:underline}
+.empty{color:var(--gray);text-align:center;padding:48px 20px}
+.loading{color:var(--gray);text-align:center;padding:30px}
+.prompt{display:flex;gap:12px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--rule)}
+.prompt span:not(.av){flex:1;color:var(--gray)}
+
+/* post card */
+.card{border-bottom:1px solid var(--rule);padding:14px 16px 6px}
+.card header{display:flex;gap:10px;align-items:center}
+.card .who{flex:1;min-width:0;line-height:1.25}
+.card .who b{font-weight:700}
+.card .who span,.card .who small{color:var(--gray);font-size:14px}
+.card .who small a:hover{text-decoration:underline}
+.card .who>a{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card .dots{color:var(--gray);font-size:20px;padding:4px 8px;border-radius:50%;line-height:1}
+.card .photo{display:block;margin:12px 0 0;border-radius:10px;overflow:hidden;background:#1b1b1b}
+.card .photo img{width:100%;max-height:78vh;object-fit:contain}
+.card .spot{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.card .spot span,.card .spot a{font-size:13px;border:1px solid var(--rule);background:var(--card);padding:2px 9px;border-radius:4px}
+.card .spot a:hover{border-color:var(--ink)}
+.card p{margin-top:10px;white-space:pre-wrap;overflow-wrap:anywhere}
+.card p a{color:#1859c6}
+.card footer{display:flex;gap:6px;margin-top:6px}
+.card footer button,.card footer a{display:flex;align-items:center;gap:6px;padding:8px 10px;border-radius:999px;color:var(--gray);font-size:15px}
+.card footer button:hover,.card footer a:hover{background:#e8e6df}
+.card .plen.on{color:var(--ink);font-weight:700}
+.card .plen.on b{background:var(--yel);border-radius:6px;padding:0 4px}
+.card .plen.pop b{animation:pop .3s}
+@keyframes pop{50%{transform:scale(1.4)}}
+.more{display:block;margin:18px auto}
+
+/* forms */
+.form{padding:16px}
+.form label{display:block;font-size:13px;font-weight:700;margin:14px 0 5px}
+.form label:first-child{margin-top:0}
+.form input[type=text],.form input[type=password],.form textarea{width:100%;padding:10px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--card)}
+.form input:focus,.form textarea:focus{outline:2px solid var(--ink);outline-offset:-1px}
+.form textarea{min-height:110px;resize:vertical}
+.form .row{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.form .count{font-size:12px;color:var(--gray);text-align:right;margin-top:3px}
+.form .check{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:14px}
+.form .check input{margin-top:3px}
+.err{color:var(--red);font-size:14px;margin-top:10px;white-space:pre-line}
+.drop{border:2px dashed var(--rule);border-radius:10px;padding:30px;text-align:center;color:var(--gray);cursor:pointer}
+.drop b{color:var(--ink)}
+.drop.over{border-color:var(--ink)}
+#prev{width:100%;border-radius:10px;background:#1b1b1b;display:block}
+.rules{font-size:13px;color:var(--gray);background:#e8e6df;border-radius:8px;padding:12px 14px;margin-top:16px}
+.rules b{color:var(--ink)}
+.rules ul{margin:6px 0 0 18px}
+
+/* profile */
+.prof{padding:18px 16px;border-bottom:1px solid var(--rule)}
+.prof .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.prof h2{font-size:28px;font-weight:800;font-stretch:80%;line-height:1.05;margin-top:12px;overflow-wrap:anywhere}
+.prof .handle{color:var(--gray)}
+.prof .bio{margin-top:10px;white-space:pre-wrap;overflow-wrap:anywhere}
+.prof .meta{display:flex;flex-wrap:wrap;gap:4px 16px;color:var(--gray);font-size:14px;margin-top:10px}
+.prof .stats{display:flex;gap:18px;margin-top:12px;font-size:15px}
+.prof .stats b{font-weight:800}
+.badge{font-size:11px;font-weight:800;background:var(--yel);padding:1px 6px;border-radius:4px;vertical-align:middle;margin-left:6px;text-transform:uppercase;letter-spacing:.04em}
+.badge.ban{background:var(--red);color:#fff}
+
+/* explore */
+.search{display:flex;gap:8px;padding:14px 16px;border-bottom:1px solid var(--rule)}
+.search input{flex:1;padding:10px 14px;border:1px solid var(--rule);border-radius:999px;background:var(--card)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:16px}
+.chips a{border:1px solid var(--rule);background:var(--card);border-radius:999px;padding:6px 14px;font-size:15px}
+.chips a b{font-family:"IBM Plex Mono",monospace}
+.chips a small{color:var(--gray);margin-left:6px}
+.chips a:hover{border-color:var(--ink)}
+.sect{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--gray);padding:18px 16px 0}
+
+/* comments */
+.cmts{padding:0 16px}
+.cmt{display:flex;gap:10px;padding:12px 0;border-bottom:1px solid var(--rule)}
+.cmt div{flex:1;min-width:0}
+.cmt p{white-space:pre-wrap;overflow-wrap:anywhere}
+.cmt small{color:var(--gray)}
+.cmt button{color:var(--gray);font-size:13px;align-self:flex-start}
+.cform{display:flex;gap:8px;padding:14px 16px;border-bottom:1px solid var(--rule)}
+.cform input{flex:1;padding:10px 14px;border:1px solid var(--rule);border-radius:999px;background:var(--card)}
+
+/* sheet + toast */
+.sheet{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;justify-content:center}
+@media(min-width:761px){.sheet{align-items:center}}
+.sheet>div{background:var(--card);width:min(420px,100%);border-radius:14px 14px 0 0;padding:8px 0 calc(8px + env(safe-area-inset-bottom))}
+@media(min-width:761px){.sheet>div{border-radius:14px}}
+.sheet button{display:block;width:100%;text-align:left;padding:14px 20px;font-size:16px}
+.sheet button:hover{background:#f2f1ec}
+.sheet button.danger{color:var(--red);font-weight:700}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:40;background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-size:15px;max-width:calc(100vw - 32px)}
+.lightbox{position:fixed;inset:0;z-index:35;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;padding:16px;cursor:zoom-out}
+.lightbox img{max-width:100%;max-height:100%}
+</style>
+</head>
+<body>
+
+<div class="mtop"><a class="logo" href="#/"><i id="mlogo"></i>Plen</a><span id="mme"></span></div>
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <main><div class="demo" id="demo" hidden>Demo mode: posts are only saved in this browser. <a href="#/about">How to go live</a></div><div id="view"></div></main>
+</div>
+<nav class="bottom" id="bottom"></nav>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+// ======================================================================
+//  PLEN: social app for avgeeks. Data lives in Supabase (see setup.sql).
+//  With no keys in config.js it runs in demo mode (this browser only).
+// ======================================================================
+const PAGE = 15;
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const safeUrl = u => /^(https:\/\/|data:image\/)/.test(u || '') ? u : '';
+const USER_RE = /^[a-z0-9_]{3,20}$/;
+const countBy = arr => Object.entries(arr.reduce((m, k) => (m[k] = (m[k] || 0) + 1, m), {})).sort((a, b) => b[1] - a[1]);
+const clean = (s, n) => String(s || '').trim().slice(0, n);
+const PLANE = '<svg viewBox="0 0 64 64" width="70%" height="70%"><path d="M8 36l20-4 10-18h6l-5 17 15-3 4-6h4l-2 10 2 10h-4l-4-6-15-3 5 17h-6L28 40 8 36z" fill="#141414" transform="rotate(-8 32 32)"/></svg>';
+
+// ---------------------------------------------------------------- Supabase
+function SupaDB(cfg){
+  const sb = supabase.createClient(cfg.url, cfg.key);
+  const EMAIL = u => `${u}@plen.slcavgeek.github.io`;      // usernames only: no real emails collected
+  const SEL = 'id,text,image_url,airport,aircraft,airline,reg,created_at,user_id,author:profiles!posts_user_id_fkey(id,username,display_name,avatar_url),likes(user_id),comments(count)';
+  let me = null;
+  const ok = ({ data, error }) => { if (error) throw new Error(error.message); return data; };
+  const user = u => u && { id: u.id, username: u.username, display_name: u.display_name || u.username, avatar: u.avatar_url,
+                           bio: u.bio || '', home_airport: u.home_airport || '', is_admin: !!u.is_admin, banned: !!u.banned };
+  const post = p => ({ id: p.id, text: p.text, image: p.image_url, airport: p.airport, aircraft: p.aircraft, airline: p.airline, reg: p.reg,
+                       created_at: p.created_at, user_id: p.user_id, author: user(p.author), likes: p.likes.length,
+                       liked: !!me && p.likes.some(l => l.user_id === me.id), comments: (p.comments[0] || {}).count || 0 });
+  async function loadMe(){
+    const { data: { session } } = await sb.auth.getSession();
+    me = session ? user(ok(await sb.from('profiles').select('*').eq('id', session.user.id).maybeSingle())) : null;
+    return me;
+  }
+  async function upload(blob, kind){
+    const path = `${me.id}/${kind}-${Date.now()}.jpg`;
+    ok(await sb.storage.from('plen').upload(path, blob, { contentType: 'image/jpeg' }));
+    return sb.storage.from('plen').getPublicUrl(path).data.publicUrl;
+  }
+  const count = async q => { const r = await q; if (r.error) throw new Error(r.error.message); return r.count || 0; };
+  return {
+    live: true, get me(){ return me; }, init: loadMe,
+    async signUp(u, pw){
+      if (ok(await sb.from('profiles').select('id').eq('username', u).maybeSingle())) throw new Error('That username is taken.');
+      const r = await sb.auth.signUp({ email: EMAIL(u), password: pw, options: { data: { username: u } } });
+      if (r.error) throw new Error(r.error.message);
+      if (!r.data.session) throw new Error('Supabase is asking for email confirmation. In Supabase turn OFF Authentication → Sign In / Providers → Email → "Confirm email".');
+      return loadMe();
+    },
+    async signIn(u, pw){
+      const r = await sb.auth.signInWithPassword({ email: EMAIL(u), password: pw });
+      if (r.error) throw new Error(/invalid login/i.test(r.error.message) ? 'Wrong username or password.' : r.error.message);
+      return loadMe();
+    },
+    async signOut(){ await sb.auth.signOut(); me = null; },
+    async feed({ following, airport, userId, aircraft, before } = {}){
+      let q = sb.from('posts').select(SEL).order('created_at', { ascending: false }).limit(PAGE);
+      if (following) { const ids = ok(await sb.from('follows').select('following').eq('follower', me.id)).map(f => f.following); q = q.in('user_id', [me.id, ...ids]); }
+      if (airport) q = q.eq('airport', airport);
+      if (userId) q = q.eq('user_id', userId);
+      if (aircraft) q = q.ilike('aircraft', `%${aircraft.replace(/[%_,()\\]/g, '')}%`);
+      if (before) q = q.lt('created_at', before);
+      return ok(await q).map(post);
+    },
+    async post(id){ const p = ok(await sb.from('posts').select(SEL).eq('id', id).maybeSingle()); return p && post(p); },
+    async createPost(d){
+      const image_url = d.blob ? await upload(d.blob, 'post') : '';
+      ok(await sb.from('posts').insert({ user_id: me.id, text: d.text, image_url, airport: d.airport, aircraft: d.aircraft, airline: d.airline, reg: d.reg }));
+    },
+    async deletePost(p){
+      ok(await sb.from('posts').delete().eq('id', p.id));
+      const m = (p.image || '').match(/\/object\/public\/plen\/(.+)$/);
+      if (m) await sb.storage.from('plen').remove([decodeURIComponent(m[1])]);
+    },
+    async like(id, on){ ok(on ? await sb.from('likes').insert({ post_id: id, user_id: me.id }) : await sb.from('likes').delete().eq('post_id', id).eq('user_id', me.id)); },
+    async comments(id){
+      return ok(await sb.from('comments').select('id,text,created_at,user_id,author:profiles!comments_user_id_fkey(id,username,display_name,avatar_url)').eq('post_id', id).order('created_at'))
+        .map(c => ({ ...c, author: user(c.author) }));
+    },
+    async addComment(id, text){ ok(await sb.from('comments').insert({ post_id: id, user_id: me.id, text })); },
+    async deleteComment(id){ ok(await sb.from('comments').delete().eq('id', id)); },
+    async profile(username){
+      const u = ok(await sb.from('profiles').select('*').eq('username', username).maybeSingle()); if (!u) return null;
+      const [followers, following, posts, mine] = await Promise.all([
+        count(sb.from('follows').select('*', { count: 'exact', head: true }).eq('following', u.id)),
+        count(sb.from('follows').select('*', { count: 'exact', head: true }).eq('follower', u.id)),
+        count(sb.from('posts').select('*', { count: 'exact', head: true }).eq('user_id', u.id)),
+        me ? sb.from('follows').select('follower').eq('follower', me.id).eq('following', u.id).maybeSingle() : { data: null }]);
+      return { ...user(u), followers, following, posts, isFollowing: !!mine.data };
+    },
+    async follow(uid, on){ ok(on ? await sb.from('follows').insert({ follower: me.id, following: uid }) : await sb.from('follows').delete().eq('follower', me.id).eq('following', uid)); },
+    async updateProfile(d){
+      const patch = { display_name: d.display_name, bio: d.bio, home_airport: d.home_airport };
+      if (d.avatarBlob) patch.avatar_url = await upload(d.avatarBlob, 'avatar');
+      ok(await sb.from('profiles').update(patch).eq('id', me.id));
+      return loadMe();
+    },
+    async report(postId, reason){ ok(await sb.from('reports').insert({ post_id: postId, reporter: me.id, reason })); },
+    async reports(){
+      return ok(await sb.from('reports').select('id,reason,created_at,post_id,reporter:profiles!reports_reporter_fkey(username)').order('created_at', { ascending: false }))
+        .map(r => ({ ...r, reporter: r.reporter ? r.reporter.username : '?' }));
+    },
+    async dismissReport(id){ ok(await sb.from('reports').delete().eq('id', id)); },
+    async ban(uid, on){ ok(await sb.rpc('set_ban', { uid, b: on })); },
+    async airports(){ return countBy(ok(await sb.from('posts').select('airport').neq('airport', '').order('created_at', { ascending: false }).limit(1000)).map(r => r.airport)); }
+  };
+}
+
+// ---------------------------------------------------------------- demo (this browser only)
+function LocalDB(){
+  const K = 'plen_demo';
+  let S = null; try { S = JSON.parse(localStorage.getItem(K)); } catch {}
+  S = S || { users: [], posts: [], likes: [], comments: [], follows: [], reports: [], seq: 1, session: null };
+  const save = () => { try { localStorage.setItem(K, JSON.stringify(S)); } catch { throw new Error('Demo storage is full (browsers only allow a few MB). Delete some posts.'); } };
+  const toData = b => new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); });
+  const U = id => S.users.find(u => u.id === id);
+  const user = u => u && { id: u.id, username: u.username, display_name: u.display_name || u.username, avatar: u.avatar || '', bio: u.bio || '',
+                           home_airport: u.home_airport || '', is_admin: !!u.is_admin, banned: !!u.banned };
+  let me = null;
+  const post = p => ({ ...p, author: user(U(p.user_id)), likes: S.likes.filter(l => l.post_id === p.id).length,
+                       liked: !!me && S.likes.some(l => l.post_id === p.id && l.user_id === me.id), comments: S.comments.filter(c => c.post_id === p.id).length });
+  const need = () => { if (!me) throw new Error('Sign in first.'); if (me.banned) throw new Error('Your account is banned.'); };
+  const loadMe = () => (me = user(U(S.session)) || null);
+  const now = () => new Date().toISOString();
+  return {
+    live: false, get me(){ return me; }, init: async () => loadMe(),
+    async signUp(u, pw){
+      if (S.users.some(x => x.username === u)) throw new Error('That username is taken.');
+      const id = 'u' + S.seq++;
+      S.users.push({ id, username: u, pw, display_name: u, is_admin: S.users.length === 0, created_at: now() });
+      S.session = id; save(); return loadMe();
+    },
+    async signIn(u, pw){ const x = S.users.find(x => x.username === u && x.pw === pw); if (!x) throw new Error('Wrong username or password.'); S.session = x.id; save(); return loadMe(); },
+    async signOut(){ S.session = null; save(); me = null; },
+    async feed({ following, airport, userId, aircraft, before } = {}){
+      let list = S.posts.slice().sort((a, b) => b.created_at.localeCompare(a.created_at));
+      if (following) { const ids = new Set([me.id, ...S.follows.filter(f => f.follower === me.id).map(f => f.following)]); list = list.filter(p => ids.has(p.user_id)); }
+      if (airport) list = list.filter(p => p.airport === airport);
+      if (userId) list = list.filter(p => p.user_id === userId);
+      if (aircraft) list = list.filter(p => p.aircraft.toLowerCase().includes(aircraft.toLowerCase()));
+      if (before) list = list.filter(p => p.created_at < before);
+      return list.slice(0, PAGE).map(post);
+    },
+    async post(id){ const p = S.posts.find(p => p.id == id); return p && post(p); },
+    async createPost(d){ need(); S.posts.push({ id: S.seq++, user_id: me.id, text: d.text, image: d.blob ? await toData(d.blob) : '', airport: d.airport, aircraft: d.aircraft, airline: d.airline, reg: d.reg, created_at: now() }); save(); },
+    async deletePost(p){ S.posts = S.posts.filter(x => x.id !== p.id); S.likes = S.likes.filter(l => l.post_id !== p.id); S.comments = S.comments.filter(c => c.post_id !== p.id); S.reports = S.reports.filter(r => r.post_id !== p.id); save(); },
+    async like(id, on){ need(); S.likes = S.likes.filter(l => !(l.post_id === id && l.user_id === me.id)); if (on) S.likes.push({ post_id: id, user_id: me.id }); save(); },
+    async comments(id){ return S.comments.filter(c => c.post_id == id).map(c => ({ ...c, author: user(U(c.user_id)) })); },
+    async addComment(id, text){ need(); S.comments.push({ id: S.seq++, post_id: id, user_id: me.id, text, created_at: now() }); save(); },
+    async deleteComment(id){ S.comments = S.comments.filter(c => c.id !== id); save(); },
+    async profile(username){
+      const u = S.users.find(u => u.username === username); if (!u) return null;
+      return { ...user(u), followers: S.follows.filter(f => f.following === u.id).length, following: S.follows.filter(f => f.follower === u.id).length,
+               posts: S.posts.filter(p => p.user_id === u.id).length, isFollowing: !!me && S.follows.some(f => f.follower === me.id && f.following === u.id) };
+    },
+    async follow(uid, on){ S.follows = S.follows.filter(f => !(f.follower === me.id && f.following === uid)); if (on) S.follows.push({ follower: me.id, following: uid }); save(); },
+    async updateProfile(d){ const u = U(me.id); Object.assign(u, { display_name: d.display_name, bio: d.bio, home_airport: d.home_airport }); if (d.avatarBlob) u.avatar = await toData(d.avatarBlob); save(); return loadMe(); },
+    async report(postId, reason){ S.reports.push({ id: S.seq++, post_id: postId, reporter: me.id, reason, created_at: now() }); save(); },
+    async reports(){ return S.reports.slice().reverse().map(r => ({ ...r, reporter: (U(r.reporter) || {}).username || '?' })); },
+    async dismissReport(id){ S.reports = S.reports.filter(r => r.id !== id); save(); },
+    async ban(uid, on){ U(uid).banned = on; save(); },
+    async airports(){ return countBy(S.posts.map(p => p.airport).filter(Boolean)); }
+  };
+}
+
+// ---------------------------------------------------------------- UI helpers
+const IC = {
+  home: '<path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',
+  explore: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
+  flag: '<path d="M5 21V4h11l-2 4 2 4H5"/>',
+  out: '<path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 17l-5-5 5-5M5 12h11"/>'
+};
+const ic = n => `<svg class="ic" viewBox="0 0 24 24">${IC[n]}</svg>`;
+function avatar(u, size = 40){
+  if (!u) return `<span class="av" style="width:${size}px;height:${size}px"></span>`;
+  const url = safeUrl(u.avatar);
+  if (url) return `<img class="av" src="${esc(url)}" alt="" style="width:${size}px;height:${size}px">`;
+  let h = 0; for (const c of u.username) h = (h * 31 + c.charCodeAt(0)) % 360;
+  return `<span class="av" style="width:${size}px;height:${size}px;background:hsl(${h} 45% 42%);font-size:${size * .42}px">${esc(u.username[0])}</span>`;
+}
+function ago(d){
+  const s = (Date.now() - new Date(d)) / 1000;
+  if (s < 60) return 'now'; if (s < 3600) return Math.floor(s / 60) + 'm'; if (s < 86400) return Math.floor(s / 3600) + 'h';
+  if (s < 604800) return Math.floor(s / 86400) + 'd';
+  return new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: new Date(d).getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
+}
+const linkify = t => esc(t).replace(/(^|[^\w])@([a-z0-9_]{3,20})\b/gi, (m, a, u) => `${a}<a href="#/u/${u.toLowerCase()}">@${u}</a>`);
+let toastT;
+function toast(msg){ let t = $('.toast'); if (!t) { t = document.createElement('div'); t.className = 'toast'; document.body.appendChild(t); } t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 2600); }
+function sheet(items){
+  return new Promise(res => {
+    const s = document.createElement('div'); s.className = 'sheet';
+    s.innerHTML = `<div>${items.map((it, i) => `<button data-i="${i}" class="${it.danger ? 'danger' : ''}">${esc(it.label)}</button>`).join('')}<button data-i="-1">Cancel</button></div>`;
+    s.onclick = e => { const b = e.target.closest('button'); if (!b && e.target !== s) return; s.remove(); res(b ? items[+b.dataset.i] : null); };
+    document.body.appendChild(s);
+  });
+}
+const fail = e => toast('✗ ' + (e.message || e));
+function needLogin(){ if (!DB.me) { location.hash = '#/login'; return true; } if (DB.me.banned) { toast('Your account is banned.'); return true; } return false; }
+
+// image → resized JPEG blob (optional watermark)
+async function loadImg(file){
+  try { return await createImageBitmap(file, { imageOrientation: 'from-image' }); }
+  catch { return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error("Couldn't open that photo. If it's HEIC, export it as JPEG.")); i.src = URL.createObjectURL(file); }); }
+}
+function drawImg(bmp, max, wm, square){
+  const sw = bmp.width, sh = bmp.height;
+  let sx = 0, sy = 0, cw = sw, ch = sh;
+  if (square) { const m = Math.min(sw, sh); sx = (sw - m) / 2; sy = (sh - m) / 2; cw = ch = m; }
+  const k = Math.min(1, max / Math.max(cw, ch));
+  const c = document.createElement('canvas'); c.width = Math.round(cw * k); c.height = Math.round(ch * k);
+  const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(bmp, sx, sy, cw, ch, 0, 0, c.width, c.height);
+  if (wm) {
+    const base = Math.max(c.width, c.height) * 0.022, pad = base * 1.4;
+    x.font = `800 ${base * 1.5}px Archivo, sans-serif`; x.textAlign = 'right'; x.textBaseline = 'bottom';
+    x.fillStyle = 'rgba(255,255,255,.88)'; x.shadowColor = 'rgba(0,0,0,.55)'; x.shadowBlur = base * .6;
+    x.fillText(wm, c.width - pad, c.height - pad);
+  }
+  return c;
+}
+const toBlob = c => new Promise(r => c.toBlob(r, 'image/jpeg', 0.85));
+
+// ---------------------------------------------------------------- chrome (nav)
+function chrome(active){
+  const me = DB.me;
+  const nav = [['#/', 'home', 'Home'], ['#/explore', 'explore', 'Explore'], ['#/u/' + (me ? me.username : ''), 'user', 'Profile']];
+  if (me && me.is_admin) nav.push(['#/reports', 'flag', 'Reports']);
+  $('#side').innerHTML = `<a class="logo" href="#/"><i>${PLANE}</i>Plen</a>
+    ${nav.map(([h, i, t]) => `<a class="nav ${active === i ? 'on' : ''}" href="${me || i !== 'user' ? h : '#/login'}">${ic(i)}${t}</a>`).join('')}
+    <a class="btn yel postbtn" href="#/new">${ic('plus')} Post a spot</a>
+    ${me ? `<a class="mebox" href="#/u/${esc(me.username)}">${avatar(me, 38)}<span><b>${esc(me.display_name)}</b><small>@${esc(me.username)}</small></span></a>
+            <a class="nav" href="#/logout" style="font-size:15px;color:var(--gray)">${ic('out')}Sign out</a>`
+         : `<a class="btn dark" href="#/login" style="margin-top:auto">Sign in</a>`}`;
+  $('#bottom').innerHTML = [['#/', 'home', 'Home'], ['#/explore', 'explore', 'Explore'], ['#/new', 'plus', 'Post'],
+    [me ? '#/u/' + me.username : '#/login', 'user', me ? 'Profile' : 'Sign in']]
+    .map(([h, i, t]) => `<a href="${h}" class="${active === i ? 'on' : ''} ${i === 'plus' ? 'big' : ''}"><i>${ic(i)}</i>${t}</a>`).join('');
+  $('#mlogo').innerHTML = PLANE;
+  $('#mme').innerHTML = me ? `<a href="#/u/${esc(me.username)}">${avatar(me, 32)}</a>` : '<a class="btn sm dark" href="#/login">Sign in</a>';
+}
+
+// ---------------------------------------------------------------- feed
+const POSTS = new Map();
+function card(p){
+  POSTS.set(String(p.id), p);
+  const a = p.author || { username: 'deleted', display_name: 'Deleted' };
+  const spot = [p.aircraft && `<a href="#/search/${encodeURIComponent(p.aircraft)}">✈ ${esc(p.aircraft)}</a>`, p.airline && `<span>${esc(p.airline)}</span>`,
+                p.reg && `<span class="mono">${esc(p.reg)}</span>`].filter(Boolean).join('');
+  return `<article class="card" data-id="${esc(p.id)}">
+    <header><a href="#/u/${esc(a.username)}">${avatar(a, 42)}</a>
+      <div class="who"><a href="#/u/${esc(a.username)}"><b>${esc(a.display_name)}</b> <span>@${esc(a.username)}</span></a>
+        <small><a href="#/p/${esc(p.id)}">${ago(p.created_at)}</a>${p.airport ? ` · <a href="#/explore/${encodeURIComponent(p.airport)}">📍 ${esc(p.airport)}</a>` : ''}</small></div>
+      <button class="dots" data-act="menu" aria-label="More">⋯</button></header>
+    ${safeUrl(p.image) ? `<div class="photo"><img src="${esc(safeUrl(p.image))}" loading="lazy" alt="${esc(p.aircraft || 'Spotting photo')}" data-act="zoom"></div>` : ''}
+    ${spot ? `<div class="spot">${spot}</div>` : ''}
+    ${p.text ? `<p>${linkify(p.text)}</p>` : ''}
+    <footer><button class="plen ${p.liked ? 'on' : ''}" data-act="like" title="Plen it"><b>👍</b> <span>${p.likes}</span></button>
+      <a href="#/p/${esc(p.id)}" title="Comments">💬 <span>${p.comments}</span></a></footer>
+  </article>`;
+}
+async function feed(el, opts, emptyMsg){
+  el.innerHTML = '<div class="loading">Loading…</div>';
+  let last = null;
+  async function page(first){
+    const list = await DB.feed({ ...opts, before: last });
+    if (first) el.innerHTML = list.length ? '' : `<div class="empty">${emptyMsg}</div>`;
+    el.querySelector('.more')?.remove();
+    el.insertAdjacentHTML('beforeend', list.map(card).join(''));
+    if (list.length) last = list[list.length - 1].created_at;
+    if (list.length === PAGE) { const b = document.createElement('button'); b.className = 'btn more'; b.textContent = 'Load more'; b.onclick = () => { b.disabled = true; page().catch(fail); }; el.appendChild(b); }
+  }
+  try { await page(true); } catch (e) { el.innerHTML = `<div class="empty">Couldn't load posts.<br><small>${esc(e.message)}</small></div>`; }
+}
+// one click handler for every post card on the page
+$('#view').addEventListener('click', async e => {
+  const t = e.target.closest('[data-act]'); if (!t) return;
+  const cardEl = t.closest('.card'); const p = cardEl && POSTS.get(cardEl.dataset.id); if (!p) return;
+  const act = t.dataset.act;
+  if (act === 'zoom') { const l = document.createElement('div'); l.className = 'lightbox'; l.innerHTML = `<img src="${esc(t.src)}" alt="">`; l.onclick = () => l.remove(); document.body.appendChild(l); }
+  if (act === 'like') {
+    if (needLogin()) return;
+    p.liked = !p.liked; p.likes += p.liked ? 1 : -1;
+    t.classList.toggle('on', p.liked); t.classList.toggle('pop', p.liked); t.querySelector('span').textContent = p.likes;
+    try { await DB.like(p.id, p.liked); } catch (err) { p.liked = !p.liked; p.likes += p.liked ? 1 : -1; t.classList.toggle('on', p.liked); t.querySelector('span').textContent = p.likes; fail(err); }
+  }
+  if (act === 'menu') {
+    const me = DB.me, mine = me && p.user_id === me.id, items = [];
+    items.push({ label: 'Copy link', go: async () => { await navigator.clipboard.writeText(location.href.split('#')[0] + '#/p/' + p.id); toast('Link copied'); } });
+    if (me && !mine) items.push({ label: 'Report post', go: async () => {
+      const r = prompt('What is wrong with this post? (spam, mean, not their photo, personal info…)'); if (r === null) return;
+      await DB.report(p.id, clean(r, 300)); toast('Reported. Thanks for keeping Plen good.'); } });
+    if (mine || (me && me.is_admin)) items.push({ label: mine ? 'Delete post' : 'Delete post (admin)', danger: true, go: async () => {
+      if (!confirm('Delete this post for good?')) return;
+      await DB.deletePost(p); cardEl.remove(); toast('Deleted'); if (location.hash.startsWith('#/p/')) location.hash = '#/'; } });
+    const pick = await sheet(items); if (pick) pick.go().catch(fail);
+  }
+});
+
+// ---------------------------------------------------------------- pages
+const V = () => $('#view');
+const head = (title, back) => `<div class="head"><h1>${back ? '<a href="javascript:history.back()" aria-label="Back">←</a>' : ''}${title}</h1></div>`;
+
+async function pageHome(tab){
+  chrome('home');
+  const me = DB.me; tab = me && tab === 'following' ? 'following' : 'all';
+  V().innerHTML = `${head('Home')}
+    <div class="tabs"><a href="#/" class="${tab === 'all' ? 'on' : ''}">Everyone</a><a href="${me ? '#/following' : '#/login'}" class="${tab === 'following' ? 'on' : ''}">Following</a></div>
+    <a class="prompt" href="#/new">${me ? avatar(me, 40) : `<span class="av" style="width:40px;height:40px;background:var(--yel)">${PLANE}</span>`}<span>Spotted something? Post it…</span><b class="btn sm yel">Post</b></a>
+    <div id="feed"></div>`;
+  feed($('#feed'), { following: tab === 'following' }, tab === 'following' ? 'Nothing yet. Follow some spotters from Explore!' : 'No posts yet. Be the first to post a spot ✈');
+}
+
+async function pageExplore(airport, search){
+  chrome('explore');
+  V().innerHTML = `${head(airport ? '📍 ' + esc(airport) : search ? '✈ ' + esc(search) : 'Explore', !!(airport || search))}
+    <form class="search" id="sf"><input id="sq" placeholder="Airport code (KSLC) or aircraft (A320, 737, F-16)" value="${esc(airport || search || '')}" autocomplete="off"><button class="btn dark">Search</button></form>
+    <div id="ex"></div>`;
+  $('#sf').onsubmit = e => {
+    e.preventDefault(); const q = $('#sq').value.trim(); if (!q) return;
+    location.hash = /^[a-z]{3,4}$/i.test(q) ? '#/explore/' + q.toUpperCase() : '#/search/' + encodeURIComponent(q);
+  };
+  if (airport || search) return feed($('#ex'), airport ? { airport } : { aircraft: search }, airport ? `No spots at ${esc(airport)} yet.` : `No ${esc(search)} spots yet.`);
+  $('#ex').innerHTML = '<div class="sect">Airports people are spotting at</div><div class="chips" id="chips"><span class="loading">Loading…</span></div><div class="sect">Latest from everyone</div><div id="feed"></div>';
+  DB.airports().then(list => {
+    $('#chips').innerHTML = (list.length ? list : [['KSLC', 0], ['KPVU', 0], ['KOGD', 0]]).slice(0, 24)
+      .map(([a, n]) => `<a href="#/explore/${encodeURIComponent(a)}"><b>${esc(a)}</b>${n ? `<small>${n}</small>` : ''}</a>`).join('');
+  }).catch(() => { $('#chips').innerHTML = ''; });
+  feed($('#feed'), {}, 'No posts yet.');
+}
+
+async function pageNew(){
+  chrome('plus');
+  if (needLogin()) return;
+  const me = DB.me;
+  let bmp = null;
+  V().innerHTML = `${head('Post a spot', true)}
+    <form class="form" id="pf">
+      <div class="drop" id="drop"><b>Add a photo</b> or drag it here<br><small>Only post photos you took yourself</small></div>
+      <input type="file" id="file" accept="image/*" hidden>
+      <div id="pv" hidden><canvas id="prev"></canvas>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:10px">
+          <label class="check" style="margin:0"><input type="checkbox" id="wm" checked> Add my watermark</label>
+          <button type="button" class="btn sm" id="rm">Remove photo</button></div></div>
+      <div class="row">
+        <div><label for="airport">Airport</label><input type="text" id="airport" list="apts" placeholder="KSLC" maxlength="8" autocapitalize="characters"></div>
+        <div><label for="aircraft">Aircraft</label><input type="text" id="aircraft" placeholder="A350-900" maxlength="60"></div>
+      </div>
+      <datalist id="apts"><option value="KSLC"><option value="KPVU"><option value="KOGD"><option value="KHIF"><option value="KSGU"><option value="KLAS"><option value="KDEN"><option value="KLAX"></datalist>
+      <div class="row">
+        <div><label for="airline">Airline</label><input type="text" id="airline" placeholder="Delta" maxlength="60"></div>
+        <div><label for="reg">Registration</label><input type="text" id="reg" placeholder="N501DN" maxlength="12" autocapitalize="characters"></div>
+      </div>
+      <label for="text">Caption</label><textarea id="text" maxlength="1000" placeholder="What did you see? Where were you standing?"></textarea>
+      <div class="count" id="cnt">0 / 1000</div>
+      <button class="btn yel wide" id="go" style="margin-top:12px" disabled>Post</button>
+      <div class="err" id="err"></div>
+    </form>`;
+  const wmText = () => $('#wm').checked ? '@' + me.username + ' · PLEN' : '';
+  const draw = () => { if (!bmp) return; const c = drawImg(bmp, 1400, wmText()); const pv = $('#prev'); pv.width = c.width; pv.height = c.height; pv.getContext('2d').drawImage(c, 0, 0); };
+  const valid = () => $('#go').disabled = !(bmp || $('#text').value.trim());
+  async function take(f){
+    if (!f) return;
+    try { bmp = await loadImg(f); $('#drop').hidden = true; $('#pv').hidden = false; draw(); valid(); } catch (e) { $('#err').textContent = e.message; }
+  }
+  $('#drop').onclick = () => $('#file').click();
+  $('#file').onchange = e => take(e.target.files[0]);
+  ['dragover', 'dragenter'].forEach(t => $('#drop').addEventListener(t, e => { e.preventDefault(); $('#drop').classList.add('over'); }));
+  ['dragleave', 'drop'].forEach(t => $('#drop').addEventListener(t, e => { e.preventDefault(); $('#drop').classList.remove('over'); }));
+  $('#drop').addEventListener('drop', e => take(e.dataTransfer.files[0]));
+  $('#wm').onchange = draw;
+  $('#rm').onclick = () => { bmp = null; $('#drop').hidden = false; $('#pv').hidden = true; $('#file').value = ''; valid(); };
+  $('#text').oninput = () => { $('#cnt').textContent = `${$('#text').value.length} / 1000`; valid(); };
+  $('#pf').onsubmit = async e => {
+    e.preventDefault(); $('#go').disabled = true; $('#go').textContent = 'Posting…'; $('#err').textContent = '';
+    try {
+      const blob = bmp ? await toBlob(drawImg(bmp, DB.live ? 2000 : 1000, wmText())) : null;
+      await DB.createPost({ blob, text: clean($('#text').value, 1000), airport: clean($('#airport').value, 8).toUpperCase(),
+        aircraft: clean($('#aircraft').value, 60), airline: clean($('#airline').value, 60), reg: clean($('#reg').value, 12).toUpperCase() });
+      toast('Posted ✈'); location.hash = '#/';
+    } catch (err) { $('#err').textContent = '✗ ' + err.message; $('#go').disabled = false; $('#go').textContent = 'Post'; }
+  };
+  document.fonts.load('800 40px Archivo').then(draw, () => {});
+}
+
+async function pageProfile(username){
+  const me = DB.me;
+  chrome(me && me.username === username ? 'user' : '');
+  V().innerHTML = head('@' + esc(username), true) + '<div class="loading">Loading…</div>';
+  let u; try { u = await DB.profile(username); } catch (e) { V().innerHTML = head('Profile', true) + `<div class="empty">${esc(e.message)}</div>`; return; }
+  if (!u) { V().innerHTML = head('Profile', true) + '<div class="empty">No spotter with that name.</div>'; return; }
+  const mine = me && me.id === u.id;
+  V().innerHTML = `${head(esc(u.display_name), true)}
+    <div class="prof">
+      <div class="top">${avatar(u, 84)}
+        <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
+          ${mine ? '<a class="btn" href="#/edit">Edit profile</a>' : `<button class="btn ${u.isFollowing ? '' : 'dark'}" id="fol">${u.isFollowing ? 'Following' : 'Follow'}</button>`}
+          ${me && me.is_admin && !mine ? `<button class="btn sm" id="ban">${u.banned ? 'Unban' : 'Ban'}</button>` : ''}
+        </div></div>
+      <h2>${esc(u.display_name)}${u.is_admin ? '<span class="badge">Admin</span>' : ''}${u.banned ? '<span class="badge ban">Banned</span>' : ''}</h2>
+      <div class="handle">@${esc(u.username)}</div>
+      ${u.bio ? `<p class="bio">${linkify(u.bio)}</p>` : ''}
+      <div class="meta">${u.home_airport ? `<a href="#/explore/${encodeURIComponent(u.home_airport)}">🏠 ${esc(u.home_airport)}</a>` : ''}</div>
+      <div class="stats"><span><b>${u.posts}</b> spots</span><span><b id="fcount">${u.followers}</b> followers</span><span><b>${u.following}</b> following</span></div>
+    </div>
+    <div id="feed"></div>`;
+  feed($('#feed'), { userId: u.id }, mine ? 'You haven\'t posted yet. <a href="#/new" style="text-decoration:underline">Post your first spot</a>' : 'No spots yet.');
+  if ($('#fol')) $('#fol').onclick = async () => {
+    if (needLogin()) return;
+    const on = !u.isFollowing; $('#fol').disabled = true;
+    try { await DB.follow(u.id, on); u.isFollowing = on; u.followers += on ? 1 : -1;
+          $('#fol').textContent = on ? 'Following' : 'Follow'; $('#fol').classList.toggle('dark', !on); $('#fcount').textContent = u.followers; }
+    catch (e) { fail(e); }
+    $('#fol').disabled = false;
+  };
+  if ($('#ban')) $('#ban').onclick = async () => {
+    if (!confirm(u.banned ? `Unban @${u.username}?` : `Ban @${u.username}? They won't be able to post, comment or plen.`)) return;
+    try { await DB.ban(u.id, !u.banned); toast(u.banned ? 'Unbanned' : 'Banned'); route(); } catch (e) { fail(e); }
+  };
+}
+
+async function pageEdit(){
+  chrome('user');
+  if (needLogin()) return;
+  const me = DB.me; let av = null;
+  V().innerHTML = `${head('Edit profile', true)}
+    <form class="form" id="ef">
+      <div style="display:flex;align-items:center;gap:16px"><span id="avp">${avatar(me, 84)}</span><button type="button" class="btn sm" id="avb">Change picture</button><input type="file" id="avf" accept="image/*" hidden></div>
+      <label for="dn">Name</label><input type="text" id="dn" maxlength="40" value="${esc(me.display_name)}">
+      <label for="ha">Home airport</label><input type="text" id="ha" maxlength="8" value="${esc(me.home_airport)}" placeholder="KSLC" autocapitalize="characters">
+      <label for="bio">Bio</label><textarea id="bio" maxlength="200" style="min-height:80px" placeholder="What do you like to spot?">${esc(me.bio)}</textarea>
+      <div class="rules">Don't put your real full name, school, address or phone number here.</div>
+      <button class="btn yel wide" style="margin-top:16px" id="save">Save</button>
+      <div class="err" id="err"></div>
+    </form>`;
+  $('#avb').onclick = () => $('#avf').click();
+  $('#avf').onchange = async e => {
+    try { const bmp = await loadImg(e.target.files[0]); av = await toBlob(drawImg(bmp, 400, '', true));
+          $('#avp').innerHTML = `<img class="av" src="${URL.createObjectURL(av)}" style="width:84px;height:84px" alt="">`; }
+    catch (err) { $('#err').textContent = err.message; }
+  };
+  $('#ef').onsubmit = async e => {
+    e.preventDefault(); $('#save').disabled = true;
+    try { await DB.updateProfile({ display_name: clean($('#dn').value, 40) || me.username, home_airport: clean($('#ha').value, 8).toUpperCase(), bio: clean($('#bio').value, 200), avatarBlob: av });
+          toast('Saved'); location.hash = '#/u/' + me.username; }
+    catch (err) { $('#err').textContent = '✗ ' + err.message; $('#save').disabled = false; }
+  };
+}
+
+async function pagePost(id){
+  chrome('');
+  V().innerHTML = head('Post', true) + '<div class="loading">Loading…</div>';
+  let p; try { p = await DB.post(id); } catch (e) { V().innerHTML = head('Post', true) + `<div class="empty">${esc(e.message)}</div>`; return; }
+  if (!p) { V().innerHTML = head('Post', true) + '<div class="empty">This post was deleted.</div>'; return; }
+  const me = DB.me;
+  V().innerHTML = `${head('Post', true)}${card(p)}
+    ${me ? `<form class="cform" id="cf">${avatar(me, 36)}<input id="ct" maxlength="500" placeholder="Add a comment…" autocomplete="off"><button class="btn sm dark">Send</button></form>`
+         : '<div class="cform"><a class="btn sm dark" href="#/login">Sign in to comment</a></div>'}
+    <div class="cmts" id="cmts"><div class="loading">Loading comments…</div></div>`;
+  async function load(){
+    const list = await DB.comments(p.id);
+    $('#cmts').innerHTML = list.length ? list.map(c => `<div class="cmt"><a href="#/u/${esc(c.author?.username)}">${avatar(c.author, 34)}</a>
+      <div><a href="#/u/${esc(c.author?.username)}"><b>${esc(c.author?.display_name)}</b></a> <small>@${esc(c.author?.username)} · ${ago(c.created_at)}</small><p>${linkify(c.text)}</p></div>
+      ${me && (me.id === c.user_id || me.is_admin) ? `<button data-del="${esc(c.id)}">Delete</button>` : ''}</div>`).join('') : '<div class="empty">No comments yet.</div>';
+  }
+  load().catch(fail);
+  $('#cmts').onclick = async e => { const b = e.target.closest('[data-del]'); if (!b || !confirm('Delete this comment?')) return; try { await DB.deleteComment(+b.dataset.del || b.dataset.del); load(); } catch (err) { fail(err); } };
+  if ($('#cf')) $('#cf').onsubmit = async e => {
+    e.preventDefault(); if (needLogin()) return;
+    const t = clean($('#ct').value, 500); if (!t) return;
+    $('#ct').disabled = true;
+    try { await DB.addComment(p.id, t); $('#ct').value = ''; await load(); } catch (err) { fail(err); }
+    $('#ct').disabled = false; $('#ct').focus();
+  };
+}
+
+function pageLogin(mode){
+  chrome('user');
+  if (DB.me) { location.hash = '#/'; return; }
+  const up = mode === 'signup';
+  V().innerHTML = `${head(up ? 'Join Plen' : 'Sign in')}
+    <div class="tabs"><a href="#/login" class="${up ? '' : 'on'}">Sign in</a><a href="#/signup" class="${up ? 'on' : ''}">Create account</a></div>
+    <form class="form" id="lf">
+      <label for="un">Username</label><input type="text" id="un" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" placeholder="${up ? 'letters, numbers, _ (3–20)' : ''}">
+      <label for="pw">Password</label><input type="password" id="pw" autocomplete="${up ? 'new-password' : 'current-password'}" placeholder="${up ? 'at least 8 characters' : ''}">
+      ${up ? `<label for="pw2">Password again</label><input type="password" id="pw2" autocomplete="new-password">
+      <div class="rules"><b>Plen rules</b><ul>
+        <li>Be nice. No bullying, swearing at people, or spam.</li>
+        <li>Only post photos and videos you took yourself.</li>
+        <li>Never post personal info: real full name, school, address, phone number.</li>
+        <li>No DMs on Plen on purpose. If anyone asks you to talk somewhere else, report them.</li>
+        <li>Report anything sketchy. Admins can delete posts and ban accounts.</li></ul></div>
+      <label class="check" style="margin-top:14px"><input type="checkbox" id="agree"> I'm 13 or older and I agree to the rules.</label>
+      <p class="hint" style="font-size:13px;color:var(--gray);margin-top:8px">There's no email, so write your password down. It can't be reset.</p>` : ''}
+      <button class="btn yel wide" style="margin-top:18px" id="lb">${up ? 'Create account' : 'Sign in'}</button>
+      <div class="err" id="err"></div>
+    </form>`;
+  $('#un').oninput = () => { $('#un').value = $('#un').value.toLowerCase().replace(/\s/g, ''); };
+  $('#lf').onsubmit = async e => {
+    e.preventDefault(); const err = $('#err'); err.textContent = '';
+    const u = $('#un').value.trim().toLowerCase(), pw = $('#pw').value;
+    if (!USER_RE.test(u)) return err.textContent = 'Usernames are 3–20 letters, numbers or _.';
+    if (up) {
+      if (pw.length < 8) return err.textContent = 'Password needs at least 8 characters.';
+      if (pw !== $('#pw2').value) return err.textContent = "Passwords don't match.";
+      if (!$('#agree').checked) return err.textContent = 'Check the box to agree to the rules.';
+    }
+    $('#lb').disabled = true;
+    try { await (up ? DB.signUp(u, pw) : DB.signIn(u, pw)); toast(up ? 'Welcome to Plen ✈' : 'Signed in'); location.hash = up ? '#/edit' : '#/'; }
+    catch (x) { err.textContent = '✗ ' + x.message; $('#lb').disabled = false; }
+  };
+}
+
+async function pageReports(){
+  chrome('flag');
+  if (!DB.me || !DB.me.is_admin) { V().innerHTML = head('Reports') + '<div class="empty">Admins only.</div>'; return; }
+  V().innerHTML = head('Reports') + '<div id="rl" class="loading">Loading…</div>';
+  const load = async () => {
+    const list = await DB.reports();
+    $('#rl').className = ''; $('#rl').innerHTML = list.length ? list.map(r => `<div class="cmt"><div><b>@${esc(r.reporter)}</b> <small>${ago(r.created_at)}</small>
+      <p>${esc(r.reason || '(no reason)')}</p><a href="#/p/${esc(r.post_id)}" style="text-decoration:underline">Open the post</a></div>
+      <button data-dis="${esc(r.id)}">Dismiss</button></div>`).join('') : '<div class="empty">No reports. Everyone is being nice 👍</div>';
+  };
+  $('#rl').onclick = async e => { const b = e.target.closest('[data-dis]'); if (!b) return; try { await DB.dismissReport(+b.dataset.dis); load(); } catch (x) { fail(x); } };
+  load().catch(fail);
+}
+
+function pageAbout(){
+  chrome('');
+  V().innerHTML = `${head('About Plen', true)}<div class="form">
+    <p>Plen is a social app for avgeeks: post your spotting pics, tag the airport, aircraft and registration, and plen 👍 other people's spots.</p>
+    ${DB.live ? '' : `<div class="rules" style="margin-top:16px"><b>This copy is in demo mode.</b> Everything you post stays in this browser only.
+      To make Plen live for everyone, the site owner connects a free Supabase database (steps are in setup.sql and config.js).</div>`}
+    <p style="margin-top:16px"><a class="btn" href="../">← SLC Aviation</a></p></div>`;
+}
+
+// ---------------------------------------------------------------- router
+let DB;
+async function route(){
+  const [, a = '', b = ''] = location.hash.slice(1).split('/');
+  const arg = decodeURIComponent(b);
+  window.scrollTo(0, 0);
+  try {
+    if (a === '' || a === 'following') return pageHome(a);
+    if (a === 'explore') return pageExplore(arg.toUpperCase());
+    if (a === 'search') return pageExplore('', arg);
+    if (a === 'new') return pageNew();
+    if (a === 'u') return pageProfile(arg.toLowerCase());
+    if (a === 'p') return pagePost(/^\d+$/.test(arg) ? +arg : arg);
+    if (a === 'edit') return pageEdit();
+    if (a === 'login' || a === 'signup') return pageLogin(a);
+    if (a === 'logout') { await DB.signOut(); toast('Signed out'); location.hash = '#/'; return; }
+    if (a === 'reports') return pageReports();
+    if (a === 'about') return pageAbout();
+    location.hash = '#/';
+  } catch (e) { fail(e); }
+}
+(async () => {
+  const cfg = window.PLEN_CONFIG || {};
+  DB = cfg.url && cfg.key && window.supabase ? SupaDB(cfg) : LocalDB();
+  $('#demo').hidden = DB.live;
+  try { await DB.init(); } catch (e) { fail(e); }
+  addEventListener('hashchange', route);
+  route();
+})();
+</script>
+</body>
+</html>
