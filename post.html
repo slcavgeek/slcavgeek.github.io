@@ -257,7 +257,7 @@ async function gh(path, opts = {}){
   // No cache:'no-store' here: Safari turns it into extra request headers that GitHub's
   // CORS rules reject ("Load failed"). Bust the cache on reads with a query string instead.
   const bust = (opts.method || 'GET') === 'GET' ? (path.includes('?') ? '&' : '?') + 't=' + Date.now() : '';
-  const r = await fetch(`https://api.github.com/repos/${REPO}/${path}${bust}`, {
+  const r = await fetch(`https://api.github.com/repos/${REPO}${path ? '/' + path : ''}${bust}`, {   // no trailing slash: GitHub 404s it
     ...opts,
     headers: { Authorization: `Bearer ${TOKEN}`, Accept: 'application/vnd.github+json', ...(opts.body ? { 'Content-Type': 'application/json' } : {}) }
   });
