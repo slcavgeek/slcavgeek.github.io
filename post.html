@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>New Post · SLC Aviation</title>
+<link rel="icon" href="https://yt3.googleusercontent.com/5kbRbFm3OUBhtS5SRveIq5rdV6_51XveYLeu_4SRe9CcTVauE9dKVW2gVjip0htUIrZ7DkC0=s88-c-k-c0x00ffffff-no-rj">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..800&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#f2f1ec;--ink:#141414;--gray:#6d6d68;--rule:#d6d4cc;--yt:#e62117;--ok:#1d7a3a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font-family:Archivo,system-ui,sans-serif;font-size:16px;line-height:1.5}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+.top{border-bottom:1px solid var(--rule)}
+.top .wrap{display:flex;align-items:center;height:56px;gap:16px}
+.top a{color:inherit}
+.name{font-weight:800;font-stretch:75%;text-transform:uppercase;font-size:20px;text-decoration:none;margin-right:auto}
+h1,h2{font-stretch:75%;font-weight:800;text-transform:uppercase;line-height:1}
+h1{font-size:clamp(34px,5vw,48px);margin:32px 0 6px}
+h2{font-size:24px;margin-bottom:14px}
+.lead{color:var(--gray);margin-bottom:28px}
+.box{background:#fff;border:1px solid var(--rule);border-radius:6px;padding:20px;margin-bottom:22px}
+label{display:block;font-size:13px;font-weight:700;margin:12px 0 4px}
+label:first-child{margin-top:0}
+input[type=text],input[type=password],input[type=date],textarea,select{width:100%;font:inherit;padding:9px 11px;border:1px solid var(--rule);border-radius:4px;background:var(--paper)}
+textarea{min-height:110px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 14px}
+@media(max-width:600px){.row,.row3{grid-template-columns:1fr}}
+.btn{display:inline-block;font:inherit;font-weight:700;padding:10px 18px;border-radius:4px;border:1px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer;text-decoration:none}
+.btn.go{background:var(--yt);border-color:var(--yt);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.sm{padding:5px 11px;font-size:13px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:22px;align-items:start}
+@media(max-width:900px){.layout{grid-template-columns:1fr}}
+.drop{border:2px dashed var(--rule);border-radius:6px;padding:26px;text-align:center;cursor:pointer;color:var(--gray)}
+.drop.over{border-color:var(--ink);color:var(--ink)}
+.drop b{color:var(--ink)}
+#preview{width:100%;border-radius:4px;background:#ddd;display:block}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.thumbs div{position:relative}
+.thumbs canvas{width:84px;height:62px;object-fit:cover;border-radius:3px;cursor:pointer;outline:2px solid transparent}
+.thumbs canvas.on{outline-color:var(--ink)}
+.thumbs button{position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;border:0;background:var(--ink);color:#fff;font-size:12px;cursor:pointer;line-height:20px}
+.pos{display:grid;grid-template-columns:repeat(3,34px);gap:4px}
+.pos button{height:26px;border:1px solid var(--rule);background:var(--paper);border-radius:3px;cursor:pointer}
+.pos button.on{background:var(--ink)}
+input[type=range]{width:100%}
+.status{margin-top:12px;font-size:14px;white-space:pre-line}
+.status.err{color:var(--yt)}
+.status.ok{color:var(--ok)}
+.hint{font-size:13px;color:var(--gray);margin-top:6px}
+details summary{cursor:pointer;font-weight:700}
+details ol{margin:10px 0 0 20px;font-size:14px}
+details li{margin-bottom:6px}
+.plist{list-style:none}
+.plist li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--rule)}
+.plist img{width:72px;height:48px;object-fit:cover;border-radius:3px;background:#ddd}
+.plist span{flex:1;min-width:0;font-size:15px}
+.plist small{display:block;color:var(--gray)}
+.conn{font-size:14px}
+.conn.ok{color:var(--ok)}
+</style>
+</head>
+<body>
+<div class="top"><div class="wrap"><a class="name" href="./">SLC Aviation</a><a href="./">← Back to site</a></div></div>
+
+<div class="wrap">
+  <h1>New spotting post</h1>
+  <p class="lead">Add your photos and they get your watermark automatically, then go straight onto the site.</p>
+
+  <div class="box" id="setup">
+    <h2>GitHub key</h2>
+    <p class="conn" id="conn">Not connected yet. You only have to do this once on each device.</p>
+    <div class="row" style="margin-top:10px">
+      <div><label for="tok">Personal access token</label><input type="password" id="tok" placeholder="github_pat_…" autocomplete="off"></div>
+      <div><label for="repo">Site repo</label><input type="text" id="repo" placeholder="slcavgeek/slcavgeek.github.io"></div>
+    </div>
+    <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn" id="saveTok">Save &amp; test</button>
+      <button class="btn" id="forget">Forget key on this device</button>
+    </div>
+    <details style="margin-top:16px"><summary>How do I get a token?</summary>
+      <ol>
+        <li>On GitHub, go to <b>Settings → Developer settings → Personal access tokens → Fine-grained tokens</b>, then click <b>Generate new token</b>.</li>
+        <li>Name it "Site posts" and set Expiration to whatever you like (1 year is fine).</li>
+        <li>Under <b>Repository access</b>, choose <b>Only select repositories</b> and pick <b>slcavgeek.github.io</b>.</li>
+        <li>Under <b>Permissions → Repository permissions</b>, set <b>Contents</b> to <b>Read and write</b>.</li>
+        <li>Click Generate, copy the token, and paste it above. Don't share it with anyone: it lets whoever has it change your site.</li>
+      </ol>
+    </details>
+  </div>
+
+  <div class="layout">
+    <div class="box">
+      <h2>Post</h2>
+      <div class="drop" id="drop"><b>Choose photos</b> or drag them here<br><small>Up to 4 per post works best</small></div>
+      <input type="file" id="files" accept="image/jpeg,image/png,image/webp,image/*" multiple hidden>
+      <label for="title">Title</label><input type="text" id="title" placeholder="Delta A350 landing on 34R">
+      <div class="row">
+        <div><label for="date">Date</label><input type="date" id="date"></div>
+        <div><label for="airport">Airport</label><input type="text" id="airport" list="airports" placeholder="KSLC">
+          <datalist id="airports"><option value="KSLC"><option value="KPVU"><option value="KOGD"><option value="KHIF"><option value="KSGU"></datalist></div>
+      </div>
+      <div class="row">
+        <div><label for="aircraft">Aircraft</label><input type="text" id="aircraft" placeholder="A350-900"></div>
+        <div><label for="airline">Airline</label><input type="text" id="airline" placeholder="Delta"></div>
+      </div>
+      <label for="text">Caption</label><textarea id="text" placeholder="What happened? Where were you standing? Anything cool about this one?"></textarea>
+      <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn go" id="publish" disabled>Publish post</button>
+        <button class="btn" id="download" disabled>Download watermarked</button>
+      </div>
+      <div class="status" id="status"></div>
+    </div>
+
+    <div class="box">
+      <h2>Watermark</h2>
+      <canvas id="preview" width="1200" height="800"></canvas>
+      <div class="thumbs" id="thumbs"></div>
+      <div class="row" style="margin-top:14px">
+        <div><label for="wm1">Big text</label><input type="text" id="wm1"></div>
+        <div><label for="wm2">Small text</label><input type="text" id="wm2"></div>
+      </div>
+      <div class="row3">
+        <div><label>Position</label><div class="pos" id="pos"></div></div>
+        <div><label for="wsize">Size</label><input type="range" id="wsize" min="50" max="220" value="120"></div>
+        <div><label for="wop">See-through</label><input type="range" id="wop" min="20" max="100" value="85"></div>
+      </div>
+      <p class="hint">Your settings are remembered. Photos are shrunk to 2400 px so the site stays fast.</p>
+    </div>
+  </div>
+
+  <div class="box">
+    <h2>Your posts</h2>
+    <ul class="plist" id="plist"><li><span class="hint">Connect your GitHub key to see and delete posts.</span></li></ul>
+  </div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const store = {
+  get(k, d){ try { const v = localStorage.getItem('slcav_' + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v){ try { localStorage.setItem('slcav_' + k, JSON.stringify(v)); } catch {} },
+  del(k){ try { localStorage.removeItem('slcav_' + k); } catch {} }
+};
+const MAX = 2400;
+
+// ---------- watermark settings ----------
+const WM = Object.assign({ t1: 'SLC AVIATION', t2: '@SLCAviation_official', pos: 'br', size: 120, op: 85 }, store.get('wm', {}));
+$('#wm1').value = WM.t1; $('#wm2').value = WM.t2; $('#wsize').value = WM.size; $('#wop').value = WM.op;
+const POS = ['tl','tc','tr','ml','mc','mr','bl','bc','br'];
+$('#pos').innerHTML = POS.map(p => `<button data-p="${p}" class="${p === WM.pos ? 'on' : ''}" aria-label="${p}"></button>`).join('');
+$('#pos').onclick = e => { const b = e.target.closest('button'); if (!b) return; WM.pos = b.dataset.p; [...$('#pos').children].forEach(x => x.classList.toggle('on', x === b)); wmChanged(); };
+['wm1','wm2','wsize','wop'].forEach(id => $('#' + id).addEventListener('input', () => {
+  WM.t1 = $('#wm1').value; WM.t2 = $('#wm2').value; WM.size = +$('#wsize').value; WM.op = +$('#wop').value; wmChanged();
+}));
+function wmChanged(){ store.set('wm', WM); drawPreview(); }
+
+function watermark(ctx, w, h){
+  const base = Math.max(w, h) * 0.018 * (WM.size / 100);
+  const big = base * 1.9, small = base * 0.95, pad = base * 1.6;
+  ctx.save();
+  ctx.font = `800 condensed ${big}px Archivo, sans-serif`;
+  const w1 = WM.t1 ? ctx.measureText(WM.t1).width : 0;
+  ctx.font = `600 ${small}px Archivo, sans-serif`;
+  const w2 = WM.t2 ? ctx.measureText(WM.t2).width : 0;
+  const blockW = Math.max(w1, w2);
+  const blockH = WM.t2 ? big + small * 1.3 : big;
+  const [v, hz] = WM.pos;
+  const x = hz === 'l' ? pad : hz === 'r' ? w - pad - blockW : (w - blockW) / 2;
+  const y = v === 't' ? pad : v === 'b' ? h - pad - blockH : (h - blockH) / 2;
+  ctx.globalAlpha = WM.op / 100;
+  ctx.fillStyle = '#fff';
+  ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = base * 0.6; ctx.shadowOffsetY = base * 0.08;
+  ctx.textBaseline = 'top';
+  if (WM.t1) { ctx.font = `800 condensed ${big}px Archivo, sans-serif`; ctx.textAlign = hz === 'r' ? 'right' : hz === 'c' ? 'center' : 'left'; ctx.fillText(WM.t1, hz === 'r' ? x + blockW : hz === 'c' ? x + blockW / 2 : x, y); }
+  if (WM.t2) { ctx.textAlign = hz === 'r' ? 'right' : hz === 'c' ? 'center' : 'left'; ctx.font = `600 ${small}px Archivo, sans-serif`; ctx.fillText(WM.t2, hz === 'r' ? x + blockW : hz === 'c' ? x + blockW / 2 : x, y + big * 1.02); }
+  ctx.restore();
+}
+
+// ---------- photos ----------
+let PHOTOS = [], sel = 0;   // {bmp, w, h, name}
+async function loadFile(f){
+  let bmp;
+  try { bmp = await createImageBitmap(f, { imageOrientation: 'from-image' }); }
+  catch {
+    bmp = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error(f.name)); i.src = URL.createObjectURL(f); });
+  }
+  const k = Math.min(1, MAX / Math.max(bmp.width, bmp.height));
+  return { bmp, w: Math.round(bmp.width * k), h: Math.round(bmp.height * k), name: f.name };
+}
+async function addFiles(list){
+  const files = [...list].filter(f => f.type.startsWith('image/') || /\.(jpe?g|png|webp|heic)$/i.test(f.name));
+  for (const f of files) {
+    try { PHOTOS.push(await loadFile(f)); }
+    catch { say(`Couldn't open ${f.name}. If it's an iPhone HEIC photo, export it as JPEG first (or pick it from your phone, which converts it for you).`, 'err'); }
+  }
+  if (!$('#date').value) $('#date').value = new Date().toLocaleDateString('en-CA');
+  renderThumbs(); drawPreview(); updateButtons();
+}
+function render(p, maxSide){
+  const k = maxSide ? Math.min(1, maxSide / Math.max(p.w, p.h)) : 1;
+  const c = document.createElement('canvas'); c.width = Math.round(p.w * k); c.height = Math.round(p.h * k);
+  const ctx = c.getContext('2d'); ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(p.bmp, 0, 0, c.width, c.height); watermark(ctx, c.width, c.height);
+  return c;
+}
+function drawPreview(){
+  const cv = $('#preview'), ctx = cv.getContext('2d');
+  if (!PHOTOS.length) {
+    cv.width = 1200; cv.height = 800;
+    const g = ctx.createLinearGradient(0, 0, 0, 800); g.addColorStop(0, '#9fb6cc'); g.addColorStop(1, '#d9dde2');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, 1200, 800);
+    ctx.fillStyle = '#5d6b78'; ctx.font = '600 30px Archivo, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('Your photo will show here', 600, 400);
+    watermark(ctx, 1200, 800); return;
+  }
+  const c = render(PHOTOS[sel], 1400); cv.width = c.width; cv.height = c.height; ctx.drawImage(c, 0, 0);
+}
+function renderThumbs(){
+  $('#thumbs').innerHTML = '';
+  PHOTOS.forEach((p, i) => {
+    const d = document.createElement('div'), c = document.createElement('canvas');
+    c.width = 168; c.height = 124; const k = Math.max(168 / p.w, 124 / p.h);
+    c.getContext('2d').drawImage(p.bmp, (168 - p.w * k) / 2, (124 - p.h * k) / 2, p.w * k, p.h * k);
+    c.className = i === sel ? 'on' : ''; c.onclick = () => { sel = i; renderThumbs(); drawPreview(); };
+    const x = document.createElement('button'); x.textContent = '×'; x.title = 'Remove';
+    x.onclick = () => { PHOTOS.splice(i, 1); sel = Math.max(0, Math.min(sel, PHOTOS.length - 1)); renderThumbs(); drawPreview(); updateButtons(); };
+    d.append(c, x); $('#thumbs').appendChild(d);
+  });
+}
+const toBlob = c => new Promise(r => c.toBlob(r, 'image/jpeg', 0.86));
+$('#drop').onclick = () => $('#files').click();
+$('#files').onchange = e => { addFiles(e.target.files); e.target.value = ''; };
+['dragover','dragenter'].forEach(t => $('#drop').addEventListener(t, e => { e.preventDefault(); $('#drop').classList.add('over'); }));
+['dragleave','drop'].forEach(t => $('#drop').addEventListener(t, e => { e.preventDefault(); $('#drop').classList.remove('over'); }));
+$('#drop').addEventListener('drop', e => addFiles(e.dataTransfer.files));
+$('#title').addEventListener('input', updateButtons);
+
+$('#download').onclick = async () => {
+  for (let i = 0; i < PHOTOS.length; i++) {
+    const b = await toBlob(render(PHOTOS[i])), a = document.createElement('a');
+    a.href = URL.createObjectURL(b); a.download = `slc-aviation-${i + 1}.jpg`; a.click();
+    await new Promise(r => setTimeout(r, 400));
+  }
+};
+
+// ---------- GitHub ----------
+const guessRepo = () => location.hostname.endsWith('.github.io') ? `${location.hostname.split('.')[0]}/${location.hostname}` : 'slcavgeek/slcavgeek.github.io';
+let TOKEN = store.get('token', ''), REPO = store.get('repo', guessRepo()), connected = false;
+$('#tok').value = TOKEN; $('#repo').value = REPO;
+function say(msg, cls){ $('#status').textContent = msg; $('#status').className = 'status ' + (cls || ''); }
+async function gh(path, opts = {}){
+  const r = await fetch(`https://api.github.com/repos/${REPO}/${path}`, {
+    ...opts, cache: 'no-store',
+    headers: { Authorization: `Bearer ${TOKEN}`, Accept: 'application/vnd.github+json', ...(opts.body ? { 'Content-Type': 'application/json' } : {}) }
+  });
+  if (!r.ok && !(opts.allow404 && r.status === 404)) {
+    let m = ''; try { m = (await r.json()).message; } catch {}
+    throw new Error(`GitHub said ${r.status}${m ? ': ' + m : ''}`);
+  }
+  return r.status === 404 ? null : r.json();
+}
+const b64 = bytes => { let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(s); };
+const unb64 = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g, '')), c => c.charCodeAt(0)));
+async function readPosts(){
+  const f = await gh('contents/posts.json', { allow404: true });
+  return f ? { list: JSON.parse(unb64(f.content) || '[]'), sha: f.sha } : { list: [], sha: undefined };
+}
+async function writePosts(list, sha, msg){
+  const content = b64(new TextEncoder().encode(JSON.stringify(list, null, 1) + '\n'));
+  return gh('contents/posts.json', { method: 'PUT', body: JSON.stringify({ message: msg, content, sha }) });
+}
+async function connect(){
+  if (!TOKEN) { connected = false; $('#conn').textContent = 'Not connected yet. You only have to do this once on each device.'; $('#conn').className = 'conn'; updateButtons(); return; }
+  $('#conn').textContent = 'Checking…'; $('#conn').className = 'conn';
+  try {
+    const r = await gh('');
+    if (!r.permissions || !r.permissions.push) throw new Error('This token can read the repo but not change it. Set Contents to "Read and write".');
+    connected = true; $('#conn').textContent = `✓ Connected to ${REPO}`; $('#conn').className = 'conn ok';
+    $('#setup details').open = false; loadList();
+  } catch (e) { connected = false; $('#conn').textContent = '✗ ' + e.message; $('#conn').className = 'conn'; $('#conn').style.color = 'var(--yt)'; }
+  updateButtons();
+}
+$('#saveTok').onclick = () => { TOKEN = $('#tok').value.trim(); REPO = $('#repo').value.trim() || guessRepo(); store.set('token', TOKEN); store.set('repo', REPO); $('#conn').style.color = ''; connect(); };
+$('#forget').onclick = () => { store.del('token'); TOKEN = ''; $('#tok').value = ''; connect(); };
+function updateButtons(){
+  $('#download').disabled = !PHOTOS.length;
+  $('#publish').disabled = !PHOTOS.length || !connected || !$('#title').value.trim();
+  $('#publish').title = !connected ? 'Connect your GitHub key first' : !PHOTOS.length ? 'Add photos first' : !$('#title').value.trim() ? 'Add a title' : '';
+}
+const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'post';
+
+$('#publish').onclick = async () => {
+  $('#publish').disabled = true;
+  try {
+    const date = $('#date').value || new Date().toLocaleDateString('en-CA');
+    const id = Date.now().toString(36), base = `pics/${date}-${slug($('#title').value)}-${id}`;
+    const photos = [];
+    for (let i = 0; i < PHOTOS.length; i++) {
+      say(`Adding watermark and uploading photo ${i + 1} of ${PHOTOS.length}…`);
+      const blob = await toBlob(render(PHOTOS[i]));
+      const path = `${base}-${i + 1}.jpg`;
+      await gh(`contents/${path}`, { method: 'PUT', body: JSON.stringify({ message: `Add photo ${path}`, content: b64(new Uint8Array(await blob.arrayBuffer())) }) });
+      photos.push(path);
+    }
+    say('Saving the post…');
+    const post = { id, date, title: $('#title').value.trim(), airport: $('#airport').value.trim(), aircraft: $('#aircraft').value.trim(),
+                   airline: $('#airline').value.trim(), text: $('#text').value.trim(), photos };
+    for (let tries = 0; ; tries++) {
+      const { list, sha } = await readPosts();
+      list.unshift(post); list.sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
+      try { await writePosts(list, sha, `New post: ${post.title}`); break; }
+      catch (e) { if (tries > 2 || !/409|422/.test(e.message)) throw e; }
+    }
+    PHOTOS = []; sel = 0; ['title','aircraft','airline','text'].forEach(k => $('#' + k).value = '');
+    renderThumbs(); drawPreview();
+    say('✓ Posted! It shows up on the site in about a minute (GitHub has to rebuild it).', 'ok');
+    loadList();
+  } catch (e) { say('✗ ' + e.message + '\nNothing was lost: your photos are still here, try Publish again.', 'err'); }
+  updateButtons();
+};
+
+async function loadList(){
+  try {
+    const { list } = await readPosts();
+    $('#plist').innerHTML = list.length ? list.map(p => `<li><img src="${p.photos[0] ? 'https://raw.githubusercontent.com/' + REPO + '/HEAD/' + p.photos[0] : ''}" alt=""><span>${p.title.replace(/</g,'&lt;')}<small>${p.date} · ${p.photos.length} photo${p.photos.length === 1 ? '' : 's'}</small></span><button class="btn sm" data-del="${p.id}">Delete</button></li>`).join('')
+      : '<li><span class="hint">No posts yet. Your first one will show up here.</span></li>';
+  } catch (e) { $('#plist').innerHTML = `<li><span class="hint">${e.message}</span></li>`; }
+}
+$('#plist').onclick = async e => {
+  const b = e.target.closest('[data-del]'); if (!b) return;
+  if (!confirm('Delete this post and its photos from the site?')) return;
+  b.disabled = true; b.textContent = 'Deleting…';
+  try {
+    const { list, sha } = await readPosts();
+    const p = list.find(x => x.id === b.dataset.del);
+    await writePosts(list.filter(x => x !== p), sha, `Delete post: ${p.title}`);
+    for (const path of p.photos) {
+      const f = await gh(`contents/${path}`, { allow404: true });
+      if (f) await gh(`contents/${path}`, { method: 'DELETE', body: JSON.stringify({ message: `Delete ${path}`, sha: f.sha }) });
+    }
+    loadList();
+  } catch (err) { alert(err.message); loadList(); }
+};
+
+document.fonts.load('800 40px Archivo').then(drawPreview, drawPreview);
+drawPreview(); connect();
+</script>
+</body>
+</html>

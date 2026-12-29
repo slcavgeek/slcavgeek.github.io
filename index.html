@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SLC Aviation</title>
+<meta name="description" content="Plane spotting out of Salt Lake City. New Shorts almost every day.">
+<meta property="og:title" content="SLC Aviation">
+<meta property="og:description" content="Plane spotting out of Salt Lake City. New Shorts almost every day.">
+<meta property="og:image" content="https://yt3.googleusercontent.com/5kbRbFm3OUBhtS5SRveIq5rdV6_51XveYLeu_4SRe9CcTVauE9dKVW2gVjip0htUIrZ7DkC0=s900-c-k-c0x00ffffff-no-rj">
+<link rel="icon" href="https://yt3.googleusercontent.com/5kbRbFm3OUBhtS5SRveIq5rdV6_51XveYLeu_4SRe9CcTVauE9dKVW2gVjip0htUIrZ7DkC0=s88-c-k-c0x00ffffff-no-rj">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f2f1ec; --ink:#141414; --gray:#6d6d68; --rule:#d6d4cc;
+  --yt:#e62117; --board:#121212; --boardtxt:#ffd21f;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font-family:Archivo,system-ui,sans-serif;font-size:17px;line-height:1.55}
+a{color:inherit}
+img{display:block;max-width:100%}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+h1,h2{font-stretch:75%;font-weight:800;text-transform:uppercase;letter-spacing:-.01em;line-height:.95}
+h2{font-size:clamp(30px,4.5vw,44px);margin-bottom:18px}
+
+/* top bar */
+.top{border-bottom:1px solid var(--rule)}
+.top .wrap{display:flex;align-items:center;height:56px;gap:24px}
+.top .name{font-weight:800;font-stretch:75%;text-transform:uppercase;font-size:20px;text-decoration:none;margin-right:auto}
+.top nav{display:flex;gap:22px;font-size:15px}
+.top nav a{text-decoration:none;color:var(--gray)}
+.top nav a:hover{color:var(--ink)}
+@media(max-width:600px){.top nav a.hide-sm{display:none}}
+
+/* banner + channel row */
+.banner{height:clamp(140px,24vw,300px);background:#d9d9d6 url("https://yt3.googleusercontent.com/GGYZthBiu5F1uc869aEC43V4vwmHZUiT3Ddbxqj88McIxcfWGmfBWT7AAovQ8kreOn6uLtvL1w=w2120-fcrop64=1,00005a57ffffa5a8-k-c0xffffffff-no-nd-rj") center/cover no-repeat}
+.channel{display:flex;align-items:flex-end;gap:22px;margin-top:-56px;padding-bottom:28px;border-bottom:1px solid var(--rule)}
+.channel .pfp{width:132px;height:132px;border-radius:50%;border:5px solid var(--paper);flex:none;background:#ccc}
+.channel .who{flex:1;min-width:0;padding:66px 0 4px}
+.channel h1{font-size:clamp(44px,7vw,76px)}
+.channel .sub{color:var(--gray);font-size:15px;margin-top:6px}
+.subbtn{display:inline-block;background:var(--yt);color:#fff;text-decoration:none;font-weight:700;padding:11px 20px;border-radius:4px;white-space:nowrap;margin-bottom:6px}
+.subbtn:hover{background:#c41a12}
+.tagline{font-size:clamp(18px,2.4vw,22px);max-width:640px;padding:26px 0 0}
+@media(max-width:700px){
+  .channel{flex-wrap:wrap;margin-top:-44px;gap:14px}
+  .channel .pfp{width:96px;height:96px;border-width:4px}
+  .channel .who{flex-basis:100%;padding-top:0}
+}
+
+section{padding:56px 0 8px}
+
+/* spotting blog */
+.posts{display:grid;gap:56px}
+.post{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px;align-items:start}
+.post:nth-child(even){grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)}
+.post:nth-child(even) .pics{order:2}
+@media(max-width:800px){.post,.post:nth-child(even){grid-template-columns:1fr;gap:14px}.post:nth-child(even) .pics{order:0}}
+.pics{display:grid;gap:6px}
+.pics.n2{grid-template-columns:1fr 1fr}
+.pics.n3,.pics.n4{grid-template-columns:1fr 1fr}
+.pics.n3 img:first-child{grid-column:1/-1}
+.pics img{width:100%;height:100%;object-fit:cover;border-radius:4px;cursor:zoom-in;background:#ddd}
+.pics img{aspect-ratio:3/2}
+.post .when{font-size:13px;color:var(--gray);text-transform:uppercase;letter-spacing:.06em}
+.post h3{font-stretch:75%;font-weight:800;font-size:clamp(26px,3.2vw,34px);text-transform:uppercase;line-height:1;margin:6px 0 12px}
+.post .tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.post .tags span{font-size:13px;border:1px solid var(--rule);padding:2px 9px;border-radius:3px;background:#fff}
+.post p{white-space:pre-line}
+.empty{color:var(--gray);border:1px dashed var(--rule);padding:30px;text-align:center;border-radius:6px}
+.morebtn{margin-top:40px;background:none;border:1px solid var(--ink);font:inherit;font-weight:700;padding:10px 22px;border-radius:4px;cursor:pointer}
+.pop img.big{max-width:100%;max-height:90vh;border-radius:4px}
+.pop.photo .inner{display:none}
+
+/* video grid */
+.tabs{display:flex;gap:22px;border-bottom:1px solid var(--rule);margin-bottom:22px;overflow-x:auto}
+.tabs button{background:none;border:0;font:inherit;font-size:15px;color:var(--gray);padding:8px 0;border-bottom:3px solid transparent;margin-bottom:-1px;cursor:pointer;white-space:nowrap}
+.tabs button.on{color:var(--ink);border-color:var(--ink);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:18px 14px}
+@media(max-width:1000px){.grid{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:760px){.grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:520px){.grid{grid-template-columns:repeat(2,1fr)}}
+.card{cursor:pointer}
+.card .th{position:relative;aspect-ratio:9/16;background:#000;border-radius:6px;overflow:hidden}
+.card .th img{width:100%;height:100%;object-fit:cover}
+.card .playbtn{opacity:0;width:52px;height:38px;margin:-19px 0 0 -26px}
+.card:hover .playbtn{opacity:1}
+.card h4{font-size:15px;font-weight:600;line-height:1.3;margin-top:8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card small{color:var(--gray);font-size:13px}
+.more{display:inline-block;margin-top:10px;font-weight:700}
+.note{color:var(--gray);font-size:14px;margin-top:22px}
+
+/* about */
+.about{display:grid;grid-template-columns:1.3fr 1fr;gap:48px}
+@media(max-width:800px){.about{grid-template-columns:1fr;gap:24px}}
+.about p{margin-bottom:14px;max-width:560px}
+.about dl{border-top:1px solid var(--rule)}
+.about dl div{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--rule);font-size:15px}
+.about dt{color:var(--gray)}
+.about dd{text-align:right;font-weight:600}
+.friends{list-style:none;display:flex;flex-wrap:wrap;gap:8px 28px;font-size:16px}
+.friends a{font-weight:600}
+.friends span{color:var(--gray);font-size:14px}
+
+footer{margin-top:64px;border-top:1px solid var(--rule);padding:24px 0 40px;color:var(--gray);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+
+/* player popup */
+.pop{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;padding:16px}
+.pop.open{display:flex}
+.pop .inner{position:relative;height:min(86vh,calc((100vw - 32px) * 16 / 9));aspect-ratio:9/16;background:#000;border-radius:8px;overflow:hidden}
+.pop.wide .inner{height:auto;width:min(1000px,100%);aspect-ratio:16/9}
+.pop iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.pop .x{position:fixed;top:14px;right:16px;background:none;border:0;color:#fff;font-size:34px;line-height:1;cursor:pointer}
+</style>
+</head>
+<body>
+
+<div class="top"><div class="wrap">
+  <a class="name" href="#">SLC Aviation</a>
+  <nav><a href="#spotting">Spotting</a><a href="#videos">Videos</a><a class="hide-sm" href="#about">About</a><a href="https://www.youtube.com/@SLCAviation_official" target="_blank" rel="noopener">YouTube ↗</a></nav>
+</div></div>
+
+<div class="banner" role="img" aria-label="Helicopter overhead"></div>
+
+<div class="wrap">
+  <div class="channel">
+    <img class="pfp" src="https://yt3.googleusercontent.com/5kbRbFm3OUBhtS5SRveIq5rdV6_51XveYLeu_4SRe9CcTVauE9dKVW2gVjip0htUIrZ7DkC0=s300-c-k-c0x00ffffff-no-rj" alt="SLC Aviation">
+    <div class="who">
+      <h1>SLC Aviation</h1>
+      <div class="sub">@SLCAviation_official · 841 subscribers · 528 videos</div>
+    </div>
+    <a class="subbtn" href="https://www.youtube.com/channel/UCi31lugk49JtoRa8_a2IVrA?sub_confirmation=1" target="_blank" rel="noopener">Subscribe</a>
+  </div>
+  <p class="tagline">Plane spotting out of Salt Lake City (and Provo when something cool shows up). New Shorts almost every day. Pleeeeen 👍</p>
+</div>
+
+<section id="spotting"><div class="wrap">
+  <h2>Spotting</h2>
+  <div class="posts" id="posts"><p class="empty">Loading pics…</p></div>
+  <button class="morebtn" id="morePosts" hidden>Older posts</button>
+</div></section>
+
+<section id="videos"><div class="wrap">
+  <h2>Videos</h2>
+  <div class="tabs" id="tabs">
+    <button class="on" data-f="all">All</button>
+    <button data-f="daily">Daily Shorts</button>
+    <button data-f="spot">Spotting</button>
+    <button data-f="edit">Edits &amp; games</button>
+  </div>
+  <div class="grid" id="grid"></div>
+  <p class="note">Shorts open on YouTube. Regular videos play right here.</p>
+  <a class="more" href="https://www.youtube.com/@SLCAviation_official/shorts" target="_blank" rel="noopener">See all 528 on YouTube →</a>
+</div></section>
+
+<section id="about"><div class="wrap">
+  <h2>About</h2>
+  <div class="about">
+    <div>
+      <p>Hey! I'm SLC Aviation, the #2 aviation YouTuber in Salt Lake City (for now). I've been posting since May 2025.</p>
+      <p>Most days I put out a Short: planes at SLC, anything good that comes through Provo (like the F-16 and the Allegiant A320), skits with my model planes, and the occasional edit or Trailmakers build.</p>
+      <p>If you like planes, you'll like it here. Subscribe so you don't miss the next one.</p>
+    </div>
+    <dl>
+      <div><dt>Home airport</dt><dd>KSLC</dd></div>
+      <div><dt>Also spotting at</dt><dd>KPVU</dd></div>
+      <div><dt>Reading right now</dt><dd>Super Sonic Saints 2 (John Bytheway)</dd></div>
+      <div><dt>Working on</dt><dd>School 😔, Project SP</dd></div>
+    </dl>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Friends of the channel</h2>
+  <ul class="friends">
+    <li><a href="https://www.youtube.com/@Tomaviation777" target="_blank" rel="noopener">Tom _aviation_777</a> <span>@Tomaviation777</span></li>
+    <li><a href="https://www.youtube.com/@pvuspotter" target="_blank" rel="noopener">PVU Spotter</a> <span>@pvuspotter</span></li>
+    <li><a href="https://www.youtube.com/@inter-games-ut" target="_blank" rel="noopener">Intermountain Games</a> <span>@inter-games-ut</span></li>
+    <li><a href="https://www.youtube.com/@DRAAGONPLAYZ" target="_blank" rel="noopener">DRAAGON</a> <span>@DRAAGONPLAYZ</span></li>
+  </ul>
+</div></section>
+
+<footer><div class="wrap">
+  <span>© <span id="yr"></span> SLC Aviation · Salt Lake City, UT · <a href="post.html" style="color:inherit">post</a></span>
+  <a href="https://www.youtube.com/@SLCAviation_official" target="_blank" rel="noopener">youtube.com/@SLCAviation_official</a>
+</div></footer>
+
+<div class="pop" id="pop"><button class="x" id="px" aria-label="Close">×</button><div class="inner" id="pin"></div><img class="big" id="pimg" alt="" hidden></div>
+
+<script>
+// Video list. Refresh it with: python3 update.py   (s = Short / vertical)
+const VIDEOS = /*VIDEOS_START*/[
+ {"id": "cQO0UfzL7TU", "t": "December 25, 2026", "d": "2026-12-26T03:00:12+00:00", "v": 753, "s": true},
+ {"id": "FbRmsaxqnW8", "t": "New plen ❤️", "d": "2026-12-26T00:38:06+00:00", "v": 1114, "s": true},
+ {"id": "o5Er2CK-g90", "t": "December 24, 2026", "d": "2026-12-25T03:00:12+00:00", "v": 973, "s": true},
+ {"id": "oQB4yUBakhQ", "t": "Allegiant A320 departing PVU!", "d": "2026-12-24T23:10:53+00:00", "v": 1527, "s": true},
+ {"id": "q4cScl6yn0w", "t": "RED-EYE 1 | Official Trailer", "d": "2026-12-21T20:28:32+00:00", "v": 45, "s": false},
+ {"id": "d9jggQs3Mi4", "t": "December 21, 2026", "d": "2026-12-21T18:37:20+00:00", "v": 1056, "s": true},
+ {"id": "dtmMfHWZYOY", "t": "December 18, 2026", "d": "2026-12-19T03:00:44+00:00", "v": 3631, "s": true},
+ {"id": "gFtQUmKtsiU", "t": "F16 At PVU!!!", "d": "2026-12-19T00:01:33+00:00", "v": 1206, "s": true},
+ {"id": "dlOSAZ7HqVY", "t": "DP checks weight", "d": "2026-12-15T19:00:01+00:00", "v": 1069, "s": true},
+ {"id": "D1juOdvMCWw", "t": "December 15, 2026", "d": "2026-12-15T14:42:28+00:00", "v": 1083, "s": true},
+ {"id": "5rgjeGOmaAE", "t": "F16 Edit!", "d": "2026-12-14T23:52:26+00:00", "v": 635, "s": true},
+ {"id": "Gq6XCoZJPbc", "t": "AH64 Flyover in Trailmakers!", "d": "2026-12-14T23:05:46+00:00", "v": 2914, "s": true},
+ {"id": "2SecJtS2kDk", "t": "December 12, 2026", "d": "2026-12-12T16:22:28+00:00", "v": 1162, "s": true},
+ {"id": "QRDNtB7kZZc", "t": "December 9, 2026", "d": "2026-12-10T14:00:03+00:00", "v": 356, "s": true},
+ {"id": "WPEBGu_nVRA", "t": "December 9, 2026", "d": "2026-12-10T02:58:34+00:00", "v": 1355, "s": true}
+]/*VIDEOS_END*/;
+
+const $ = s => document.querySelector(s);
+const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const cat = t => /^[A-Z][a-z]+ \d{1,2}, \d{4}$/.test(t) ? 'daily' : /edit|trailmakers|trailer/i.test(t) ? 'edit' : 'spot';
+const day = d => new Date(d).toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'America/Denver'});
+const views = n => (n >= 1000 ? (n/1000).toFixed(1).replace(/\.0$/,'') + 'K' : n) + ' views';
+const thumb = v => v.s ? `https://i.ytimg.com/vi/${v.id}/oardefault.jpg` : `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`;
+const ytUrl = v => v.s ? `https://www.youtube.com/shorts/${v.id}` : `https://www.youtube.com/watch?v=${v.id}`;
+// Regular videos play right on the site. Shorts open on YouTube instead: YouTube
+// blocks most Shorts from playing in embedded players ("video unavailable"),
+// and no embed works when the file is opened straight from the computer (file://).
+const canEmbed = location.protocol.startsWith('http');
+const inline = v => canEmbed && !v.s;
+const embed = id => `<iframe src="https://www.youtube.com/embed/${id}?autoplay=1&playsinline=1&rel=0" title="YouTube video" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+const PLAY = '<span class="playbtn"><svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></span>';
+
+function play(v){
+  if (!inline(v)) { window.open(ytUrl(v), '_blank', 'noopener'); return; }
+  $('#pop').classList.toggle('wide', !v.s);
+  $('#pin').innerHTML = embed(v.id);
+  $('#pop').classList.add('open');
+}
+function closePop(){ $('#pop').classList.remove('open','photo'); $('#pin').innerHTML = ''; $('#pimg').hidden = true; $('#pimg').src = ''; }
+$('#px').onclick = closePop;
+$('#pop').onclick = e => { if (e.target.id === 'pop') closePop(); };
+addEventListener('keydown', e => { if (e.key === 'Escape') closePop(); });
+const byId = id => VIDEOS.find(v => v.id === id);
+
+// grid
+function render(f){
+  $('#grid').innerHTML = VIDEOS.filter(v => f === 'all' || cat(v.t) === f).map(v => `
+    <div class="card" data-id="${v.id}">
+      <div class="th"><img loading="lazy" src="${thumb(v)}" alt="">${PLAY}</div>
+      <h4>${esc(v.t)}</h4><small>${day(v.d)} · ${views(v.v)}</small>
+    </div>`).join('') || '<p style="color:var(--gray)">Nothing here yet.</p>';
+}
+render('all');
+$('#grid').onclick = e => { const c = e.target.closest('.card'); if (c) play(byId(c.dataset.id)); };
+$('#tabs').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x === b));
+  render(b.dataset.f);
+};
+
+// spotting blog — posts.json is written by post.html
+let POSTS = [], shown = 0;
+const longDate = d => new Date(d + 'T12:00:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
+function postHTML(p){
+  const n = Math.min(p.photos.length, 4);
+  const tags = [p.airport, p.aircraft, p.airline].filter(Boolean).map(t => `<span>${esc(t)}</span>`).join('');
+  return `<article class="post">
+    <div class="pics n${n}">${p.photos.slice(0,4).map(src => `<img loading="lazy" src="${esc(src)}" alt="${esc(p.title)}">`).join('')}</div>
+    <div><div class="when">${longDate(p.date)}</div><h3>${esc(p.title)}</h3>
+      ${tags ? `<div class="tags">${tags}</div>` : ''}${p.text ? `<p>${esc(p.text)}</p>` : ''}</div>
+  </article>`;
+}
+function showPosts(){
+  shown += 4;
+  $('#posts').innerHTML = POSTS.length ? POSTS.slice(0, shown).map(postHTML).join('') : '<p class="empty">No spotting pics yet. Check back soon!</p>';
+  $('#morePosts').hidden = shown >= POSTS.length;
+}
+$('#morePosts').onclick = showPosts;
+$('#posts').onclick = e => {
+  const img = e.target.closest('.pics img'); if (!img) return;
+  $('#pimg').src = img.src; $('#pimg').hidden = false;
+  $('#pop').classList.add('open','photo');
+};
+fetch('posts.json?t=' + Date.now()).then(r => r.ok ? r.json() : []).catch(() => [])
+  .then(list => { POSTS = list; showPosts(); });
+$('#yr').textContent = new Date().getFullYear();
+</script>
+</body>
+</html>
