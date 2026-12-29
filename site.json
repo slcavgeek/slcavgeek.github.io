@@ -38,8 +38,8 @@
  ],
  "show": {
   "spotting": true,
-  "videos": true,
+  "videos": false,
   "about": true,
-  "friends": true
+  "friends": false
  }
 }
