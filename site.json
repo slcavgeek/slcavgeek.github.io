@@ -3,18 +3,43 @@
  "tagline": "Plane spotting out of Salt Lake City (and Provo when something cool shows up). New Shorts almost every day. Pleeeeen 👍",
  "subs": "841",
  "videos": "528",
- "about": "Hey! I'm SLC Aviation, the #2 aviation YouTuber in Salt Lake City (for now). I've been posting since May 2025.\n\nMost days I put out a Short: planes at SLC, anything good that comes through Provo (like the F-16 and the Allegiant A320), skits with my model planes, and the occasional edit or Trailmakers build.\n\nIf you like planes, you'll like it here. Subscribe so you don't miss the next one.",
+ "about": "Hey! I'm SLC Aviation, the #2 aviation YouTuber in Salt Lake City (for now). I've been posting since May 2025.\n\nMost days I put out a Short: planes at SLC, anything good that comes through Provo (like the F-16), skits with my model planes, and the occasional edit or Trailmakers build.\n\nIf you like planes, you'll like it here. Subscribe so you don't miss the next one.",
  "facts": [
-  ["Home airport", "KSLC"],
-  ["Also spotting at", "KPVU"],
-  ["Reading right now", "Super Sonic Saints 2 (John Bytheway)"],
-  ["Working on", "School 😔, Project SP"]
+  [
+   "Home airport",
+   "KSLC"
+  ],
+  [
+   "Also spotting at",
+   "KPVU"
+  ],
+  [
+   "Reading right now",
+   "Super Sonic Saints 2 (John Bytheway)"
+  ],
+  [
+   "Working on",
+   "School 😔, Project SP"
+  ]
  ],
  "friends": [
-  ["Tom _aviation_777", "Tomaviation777"],
-  ["PVU Spotter", "pvuspotter"],
-  ["Intermountain Games", "inter-games-ut"],
-  ["DRAAGON", "DRAAGONPLAYZ"]
+  [
+   "Tom _aviation_777",
+   "Tomaviation777"
+  ],
+  [
+   "PVU Spotter",
+   "pvuspotter"
+  ],
+  [
+   "Intermountain Games",
+   "inter-games-ut"
+  ]
  ],
- "show": {"spotting": true, "videos": true, "about": true, "friends": true}
+ "show": {
+  "spotting": true,
+  "videos": true,
+  "about": true,
+  "friends": true
+ }
 }
