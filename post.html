@@ -4,13 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>New Post · SLC Aviation</title>
+<title>Admin · SLC Aviation</title>
 <link rel="icon" href="https://yt3.googleusercontent.com/5kbRbFm3OUBhtS5SRveIq5rdV6_51XveYLeu_4SRe9CcTVauE9dKVW2gVjip0htUIrZ7DkC0=s88-c-k-c0x00ffffff-no-rj">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..800&display=swap" rel="stylesheet">
 <style>
 :root{--paper:#f2f1ec;--ink:#141414;--gray:#6d6d68;--rule:#d6d4cc;--yt:#e62117;--ok:#1d7a3a}
 *{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
 body{background:var(--paper);color:var(--ink);font-family:Archivo,system-ui,sans-serif;font-size:16px;line-height:1.5}
 .wrap{max-width:1120px;margin:0 auto;padding:0 16px}
 .top{border-bottom:1px solid var(--rule)}
@@ -62,14 +63,48 @@ details li{margin-bottom:6px}
 .plist small{display:block;color:var(--gray)}
 .conn{font-size:14px}
 .conn.ok{color:var(--ok)}
+/* passcode lock */
+.lock{position:fixed;inset:0;z-index:50;background:var(--paper);display:flex;align-items:center;justify-content:center;padding:16px}
+.lock form{width:min(340px,100%);text-align:center}
+.lock h1{margin:0 0 6px}
+.lock input{font-size:28px;letter-spacing:.35em;text-align:center;margin:18px 0 10px;font-family:inherit}
+.lock .err{color:var(--yt);font-size:14px;min-height:21px}
+.lock.shake form{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.lock label{display:flex;gap:8px;justify-content:center;align-items:center;font-weight:400;font-size:14px;color:var(--gray);margin-top:12px}
+/* tabs */
+.atabs{display:flex;gap:22px;border-bottom:1px solid var(--rule);margin-bottom:22px;overflow-x:auto}
+.atabs button{background:none;border:0;font:inherit;color:var(--gray);padding:8px 0;border-bottom:3px solid transparent;margin-bottom:-1px;cursor:pointer;white-space:nowrap}
+.atabs button.on{color:var(--ink);border-color:var(--ink);font-weight:700}
+.pane[hidden]{display:none}
+/* list editors */
+.pairs .pr{display:grid;grid-template-columns:1fr 1fr 32px;gap:8px;margin-bottom:8px}
+.pairs .pr button{border:1px solid var(--rule);background:var(--paper);border-radius:4px;cursor:pointer;font-size:16px}
+.checks{display:flex;flex-wrap:wrap;gap:6px 22px}
+.checks label{display:flex;gap:7px;align-items:center;font-weight:400;font-size:15px;margin:0}
+.plist li.editing{flex-wrap:wrap}
+.pedit{flex-basis:100%;background:var(--paper);border-radius:4px;padding:12px}
+.pedit input,.pedit textarea{background:#fff}
 </style>
 </head>
 <body>
-<div class="top"><div class="wrap"><a class="name" href="./">SLC Aviation</a><a href="./">← Back to site</a></div></div>
+<div class="lock" id="lock">
+  <form id="lockForm" autocomplete="off">
+    <h1>Admin</h1>
+    <p style="color:var(--gray)">Enter the passcode to unlock.</p>
+    <input type="password" id="code" inputmode="numeric" maxlength="12" autofocus aria-label="Passcode">
+    <div class="err" id="codeErr"></div>
+    <button class="btn go" style="width:100%">Unlock</button>
+    <label><input type="checkbox" id="remember"> Remember on this device</label>
+    <p style="margin-top:22px"><a href="./" style="color:var(--gray)">← Back to site</a></p>
+  </form>
+</div>
 
-<div class="wrap">
-  <h1>New spotting post</h1>
-  <p class="lead">Add your photos and they get your watermark automatically, then go straight onto the site.</p>
+<div class="top"><div class="wrap"><a class="name" href="./">SLC Aviation</a><button class="btn sm" id="lockBtn">Lock</button><a href="./">← Back to site</a></div></div>
+
+<div class="wrap" id="app" hidden>
+  <h1>Admin</h1>
+  <p class="lead">Post spotting pics (watermarked automatically) and change what the site says.</p>
 
   <div class="box" id="setup">
     <h2>GitHub key</h2>
@@ -93,6 +128,13 @@ details li{margin-bottom:6px}
     </details>
   </div>
 
+  <div class="atabs" id="atabs">
+    <button class="on" data-pane="new">New post</button>
+    <button data-pane="site">Edit site</button>
+    <button data-pane="list">Your posts</button>
+  </div>
+
+  <div class="pane" id="pane-new">
   <div class="layout">
     <div class="box">
       <h2>Post</h2>
@@ -132,10 +174,52 @@ details li{margin-bottom:6px}
       <p class="hint">Your settings are remembered. Photos are shrunk to 2400 px so the site stays fast.</p>
     </div>
   </div>
+  </div>
 
-  <div class="box">
-    <h2>Your posts</h2>
-    <ul class="plist" id="plist"><li><span class="hint">Connect your GitHub key to see and delete posts.</span></li></ul>
+  <div class="pane" id="pane-site" hidden>
+    <div class="box">
+      <h2>Top of the page</h2>
+      <label for="s_notice">Announcement bar <span style="font-weight:400;color:var(--gray)">(leave empty to hide it)</span></label>
+      <input type="text" id="s_notice" placeholder="New video tonight at 7!">
+      <label for="s_tagline">Tagline under your name</label>
+      <textarea id="s_tagline" style="min-height:70px"></textarea>
+      <div class="row">
+        <div><label for="s_subs">Subscribers</label><input type="text" id="s_subs" placeholder="841"></div>
+        <div><label for="s_videos">Videos</label><input type="text" id="s_videos" placeholder="528"></div>
+      </div>
+    </div>
+    <div class="box">
+      <h2>About</h2>
+      <label for="s_about">About text <span style="font-weight:400;color:var(--gray)">(leave a blank line between paragraphs)</span></label>
+      <textarea id="s_about" style="min-height:180px"></textarea>
+      <label>Facts list</label>
+      <div class="pairs" id="s_facts"></div>
+      <button class="btn sm" data-add="s_facts">+ Add fact</button>
+    </div>
+    <div class="box">
+      <h2>Friends of the channel</h2>
+      <p class="hint" style="margin:0 0 10px">Name, then their YouTube handle (the part after the @).</p>
+      <div class="pairs" id="s_friends"></div>
+      <button class="btn sm" data-add="s_friends">+ Add friend</button>
+    </div>
+    <div class="box">
+      <h2>Show these sections</h2>
+      <div class="checks">
+        <label><input type="checkbox" id="sh_spotting"> Spotting</label>
+        <label><input type="checkbox" id="sh_videos"> Videos</label>
+        <label><input type="checkbox" id="sh_about"> About</label>
+        <label><input type="checkbox" id="sh_friends"> Friends</label>
+      </div>
+    </div>
+    <button class="btn go" id="saveSite" disabled>Save site changes</button>
+    <div class="status" id="siteStatus"></div>
+  </div>
+
+  <div class="pane" id="pane-list" hidden>
+    <div class="box">
+      <h2>Your posts</h2>
+      <ul class="plist" id="plist"><li><span class="hint">Connect your GitHub key to see, edit and delete posts.</span></li></ul>
+    </div>
   </div>
 </div>
 
@@ -286,7 +370,7 @@ async function connect(){
     const r = await gh('');
     if (!r.permissions || !r.permissions.push) throw new Error('This token can read the repo but not change it. Set Contents to "Read and write".');
     connected = true; $('#conn').textContent = `✓ Connected to ${REPO}`; $('#conn').className = 'conn ok';
-    $('#setup details').open = false; loadList();
+    $('#setup details').open = false; loadList(); loadSite();
   } catch (e) { connected = false; $('#conn').textContent = '✗ ' + (/load failed|failed to fetch|networkerror/i.test(e.message) ? "Couldn't reach GitHub. Check your internet (some school or parental-control Wi-Fi blocks api.github.com) and try again." : e.message); $('#conn').className = 'conn'; $('#conn').style.color = 'var(--yt)'; }
   updateButtons();
 }
@@ -295,6 +379,7 @@ $('#forget').onclick = () => { store.del('token'); TOKEN = ''; $('#tok').value =
 function updateButtons(){
   $('#download').disabled = !PHOTOS.length;
   $('#publish').disabled = !PHOTOS.length || !connected || !$('#title').value.trim();
+  $('#saveSite').disabled = !connected || !siteLoaded;
   $('#publish').title = !connected ? 'Connect your GitHub key first' : !PHOTOS.length ? 'Add photos first' : !$('#title').value.trim() ? 'Add a title' : '';
 }
 const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'post';
@@ -332,11 +417,46 @@ $('#publish').onclick = async () => {
 async function loadList(){
   try {
     const { list } = await readPosts();
-    $('#plist').innerHTML = list.length ? list.map(p => `<li><img src="${p.photos[0] ? 'https://raw.githubusercontent.com/' + REPO + '/HEAD/' + p.photos[0] : ''}" alt=""><span>${p.title.replace(/</g,'&lt;')}<small>${p.date} · ${p.photos.length} photo${p.photos.length === 1 ? '' : 's'}</small></span><button class="btn sm" data-del="${p.id}">Delete</button></li>`).join('')
+    $('#plist').innerHTML = list.length ? list.map(p => `<li><img src="${p.photos[0] ? 'https://raw.githubusercontent.com/' + REPO + '/HEAD/' + p.photos[0] : ''}" alt=""><span>${p.title.replace(/</g,'&lt;')}<small>${p.date} · ${p.photos.length} photo${p.photos.length === 1 ? '' : 's'}</small></span><button class="btn sm" data-edit="${p.id}">Edit</button><button class="btn sm" data-del="${p.id}">Delete</button></li>`).join('')
       : '<li><span class="hint">No posts yet. Your first one will show up here.</span></li>';
   } catch (e) { $('#plist').innerHTML = `<li><span class="hint">${e.message}</span></li>`; }
 }
+const escA = s => String(s || '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 $('#plist').onclick = async e => {
+  const ed = e.target.closest('[data-edit]');
+  if (ed) {
+    const li = ed.closest('li'); if (li.querySelector('.pedit')) { li.querySelector('.pedit').remove(); li.classList.remove('editing'); return; }
+    const { list } = await readPosts().catch(() => ({ list: [] }));
+    const p = list.find(x => x.id === ed.dataset.edit); if (!p) return;
+    li.classList.add('editing');
+    li.insertAdjacentHTML('beforeend', `<div class="pedit">
+      <label>Title</label><input type="text" data-f="title" value="${escA(p.title)}">
+      <div class="row"><div><label>Date</label><input type="date" data-f="date" value="${escA(p.date)}"></div><div><label>Airport</label><input type="text" data-f="airport" list="airports" value="${escA(p.airport)}"></div></div>
+      <div class="row"><div><label>Aircraft</label><input type="text" data-f="aircraft" value="${escA(p.aircraft)}"></div><div><label>Airline</label><input type="text" data-f="airline" value="${escA(p.airline)}"></div></div>
+      <label>Caption</label><textarea data-f="text">${escA(p.text)}</textarea>
+      <div style="margin-top:12px;display:flex;gap:10px"><button class="btn go sm" data-save="${p.id}">Save changes</button><button class="btn sm" data-edit="${p.id}">Cancel</button></div>
+    </div>`);
+    return;
+  }
+  const sv = e.target.closest('[data-save]');
+  if (sv) {
+    const box = sv.closest('.pedit'), changes = {};
+    box.querySelectorAll('[data-f]').forEach(el => changes[el.dataset.f] = el.value.trim());
+    if (!changes.title) { alert('The title can\'t be empty.'); return; }
+    sv.disabled = true; sv.textContent = 'Saving…';
+    try {
+      for (let tries = 0; ; tries++) {
+        const { list, sha } = await readPosts();
+        const p = list.find(x => x.id === sv.dataset.save); if (!p) throw new Error('That post is gone.');
+        Object.assign(p, changes);
+        list.sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
+        try { await writePosts(list, sha, `Edit post: ${p.title}`); break; }
+        catch (err) { if (tries > 2 || !/409|422/.test(err.message)) throw err; }
+      }
+      loadList();
+    } catch (err) { alert(err.message); sv.disabled = false; sv.textContent = 'Save changes'; }
+    return;
+  }
   const b = e.target.closest('[data-del]'); if (!b) return;
   if (!confirm('Delete this post and its photos from the site?')) return;
   b.disabled = true; b.textContent = 'Deleting…';
@@ -352,8 +472,90 @@ $('#plist').onclick = async e => {
   } catch (err) { alert(err.message); loadList(); }
 };
 
-document.fonts.load('800 40px Archivo').then(drawPreview, drawPreview);
-drawPreview(); connect();
+// ---------- edit site (site.json) ----------
+let siteSha, siteLoaded = false;
+function pairRow(a = '', b = '', ph = ['', '']){
+  const d = document.createElement('div'); d.className = 'pr';
+  d.innerHTML = `<input type="text" placeholder="${ph[0]}"><input type="text" placeholder="${ph[1]}"><button title="Remove">×</button>`;
+  d.children[0].value = a; d.children[1].value = b; d.children[2].onclick = () => d.remove();
+  return d;
+}
+const PH = { s_facts: ['Home airport', 'KSLC'], s_friends: ['Name', 'handle'] };
+function fillPairs(id, rows){ $('#' + id).innerHTML = ''; (rows || []).forEach(([a, b]) => $('#' + id).appendChild(pairRow(a, b, PH[id]))); }
+const readPairs = id => [...$('#' + id).children].map(d => [d.children[0].value.trim(), d.children[1].value.trim().replace(/^@/, '')]).filter(r => r[0] || r[1]);
+document.querySelectorAll('[data-add]').forEach(b => b.onclick = () => $('#' + b.dataset.add).appendChild(pairRow('', '', PH[b.dataset.add])));
+const SECTIONS = ['spotting', 'videos', 'about', 'friends'];
+function sayS(msg, cls){ $('#siteStatus').textContent = msg; $('#siteStatus').className = 'status ' + (cls || ''); }
+async function loadSite(){
+  try {
+    const f = await gh('contents/site.json', { allow404: true });
+    let S = f ? JSON.parse(unb64(f.content)) : null; siteSha = f ? f.sha : undefined;
+    if (!S) S = await fetch('site.json?t=' + Date.now()).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+    $('#s_notice').value = S.notice || ''; $('#s_tagline').value = S.tagline || ''; $('#s_subs').value = S.subs || ''; $('#s_videos').value = S.videos || '';
+    $('#s_about').value = S.about || ''; fillPairs('s_facts', S.facts); fillPairs('s_friends', S.friends);
+    SECTIONS.forEach(k => $('#sh_' + k).checked = !S.show || S.show[k] !== false);
+    siteLoaded = true; sayS(f ? '' : 'site.json isn\'t on GitHub yet. Saving will create it.');
+  } catch (e) { sayS('✗ ' + e.message, 'err'); }
+  updateButtons();
+}
+$('#saveSite').onclick = async () => {
+  const S = { notice: $('#s_notice').value.trim(), tagline: $('#s_tagline').value.trim(), subs: $('#s_subs').value.trim(), videos: $('#s_videos').value.trim(),
+              about: $('#s_about').value.trim(), facts: readPairs('s_facts'), friends: readPairs('s_friends'),
+              show: Object.fromEntries(SECTIONS.map(k => [k, $('#sh_' + k).checked])) };
+  $('#saveSite').disabled = true; sayS('Saving…');
+  try {
+    const content = b64(new TextEncoder().encode(JSON.stringify(S, null, 1) + '\n'));
+    let r;
+    try { r = await gh('contents/site.json', { method: 'PUT', body: JSON.stringify({ message: 'Edit site text', content, sha: siteSha }) }); }
+    catch (e) { if (!/409|422/.test(e.message)) throw e;   // changed somewhere else: grab the newest sha and save over it
+      const f = await gh('contents/site.json', { allow404: true }); siteSha = f && f.sha;
+      r = await gh('contents/site.json', { method: 'PUT', body: JSON.stringify({ message: 'Edit site text', content, sha: siteSha }) }); }
+    siteSha = r.content.sha;
+    sayS('✓ Saved! The site updates in about a minute.', 'ok');
+  } catch (e) { sayS('✗ ' + e.message, 'err'); }
+  updateButtons();
+};
+
+// ---------- tabs ----------
+$('#atabs').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  [...$('#atabs').children].forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('.pane').forEach(p => p.hidden = p.id !== 'pane-' + b.dataset.pane);
+};
+
+// ---------- passcode lock ----------
+// Only a hash of the passcode is stored here, never the code itself.
+// This keeps visitors out of the admin page; the GitHub token is what actually protects the site.
+const LOCK_HASH = '42f54afff991a85e2fbcdd0b93d8fbd4afc9c95275a5f7d74dc1da4a995dd377';
+async function sha(text){
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+let started = false;
+function unlock(){
+  $('#lock').hidden = true; $('#app').hidden = false; $('#lockBtn').hidden = false;
+  if (!started) { started = true; document.fonts.load('800 40px Archivo').then(drawPreview, drawPreview); drawPreview(); connect(); }
+}
+function lock(){
+  store.del('unlocked'); try { sessionStorage.removeItem('slcav_unlocked'); } catch {}
+  location.reload();
+}
+$('#lockBtn').onclick = lock;
+$('#lockBtn').hidden = true;
+$('#lockForm').onsubmit = async e => {
+  e.preventDefault();
+  const h = await sha('slcav:' + $('#code').value.trim());
+  if (h !== LOCK_HASH) {
+    $('#codeErr').textContent = 'Wrong passcode.'; $('#code').value = '';
+    $('#lock').classList.remove('shake'); void $('#lock').offsetWidth; $('#lock').classList.add('shake');
+    return;
+  }
+  if ($('#remember').checked) store.set('unlocked', h);
+  try { sessionStorage.setItem('slcav_unlocked', h); } catch {}
+  unlock();
+};
+let sess = ''; try { sess = sessionStorage.getItem('slcav_unlocked') || ''; } catch {}
+if (store.get('unlocked', '') === LOCK_HASH || sess === LOCK_HASH) unlock(); else $('#code').focus();
 </script>
 </body>
 </html>

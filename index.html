@@ -25,6 +25,8 @@ h1,h2{font-stretch:75%;font-weight:800;text-transform:uppercase;letter-spacing:-
 h2{font-size:clamp(30px,4.5vw,44px);margin-bottom:18px}
 
 /* top bar */
+.notice{background:var(--ink);color:#fff;text-align:center;font-size:15px;padding:9px 16px}
+.notice a{color:#fff}
 .top{border-bottom:1px solid var(--rule)}
 .top .wrap{display:flex;align-items:center;height:56px;gap:24px}
 .top .name{font-weight:800;font-stretch:75%;text-transform:uppercase;font-size:20px;text-decoration:none;margin-right:auto}
@@ -61,8 +63,8 @@ section{padding:56px 0 8px}
 .pics.n2{grid-template-columns:1fr 1fr}
 .pics.n3,.pics.n4{grid-template-columns:1fr 1fr}
 .pics.n3 img:first-child{grid-column:1/-1}
-.pics img{width:100%;height:100%;object-fit:cover;border-radius:4px;cursor:zoom-in;background:#ddd}
-.pics img{aspect-ratio:3/2}
+.pics{align-items:start}
+.pics img{width:100%;height:auto;border-radius:4px;cursor:zoom-in;background:#ddd}  /* never crop: keeps the watermark visible */
 .post .when{font-size:13px;color:var(--gray);text-transform:uppercase;letter-spacing:.06em}
 .post h3{font-stretch:75%;font-weight:800;font-size:clamp(26px,3.2vw,34px);text-transform:uppercase;line-height:1;margin:6px 0 12px}
 .post .tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
@@ -117,6 +119,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 </head>
 <body>
 
+<div class="notice" id="notice" hidden></div>
 <div class="top"><div class="wrap">
   <a class="name" href="#">SLC Aviation</a>
   <nav><a href="#spotting">Spotting</a><a href="#videos">Videos</a><a class="hide-sm" href="#about">About</a><a href="https://www.youtube.com/@SLCAviation_official" target="_blank" rel="noopener">YouTube ↗</a></nav>
@@ -129,11 +132,11 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
     <img class="pfp" src="https://yt3.googleusercontent.com/5kbRbFm3OUBhtS5SRveIq5rdV6_51XveYLeu_4SRe9CcTVauE9dKVW2gVjip0htUIrZ7DkC0=s300-c-k-c0x00ffffff-no-rj" alt="SLC Aviation">
     <div class="who">
       <h1>SLC Aviation</h1>
-      <div class="sub">@SLCAviation_official · 841 subscribers · 528 videos</div>
+      <div class="sub">@SLCAviation_official · <span id="subs">841</span> subscribers · <span id="vids">528</span> videos</div>
     </div>
     <a class="subbtn" href="https://www.youtube.com/channel/UCi31lugk49JtoRa8_a2IVrA?sub_confirmation=1" target="_blank" rel="noopener">Subscribe</a>
   </div>
-  <p class="tagline">Plane spotting out of Salt Lake City (and Provo when something cool shows up). New Shorts almost every day. Pleeeeen 👍</p>
+  <p class="tagline" id="tagline">Plane spotting out of Salt Lake City (and Provo when something cool shows up). New Shorts almost every day. Pleeeeen 👍</p>
 </div>
 
 <section id="spotting"><div class="wrap">
@@ -152,18 +155,18 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
   </div>
   <div class="grid" id="grid"></div>
   <p class="note">Shorts open on YouTube. Regular videos play right here.</p>
-  <a class="more" href="https://www.youtube.com/@SLCAviation_official/shorts" target="_blank" rel="noopener">See all 528 on YouTube →</a>
+  <a class="more" href="https://www.youtube.com/@SLCAviation_official/shorts" target="_blank" rel="noopener">See all <span class="vids">528</span> on YouTube →</a>
 </div></section>
 
 <section id="about"><div class="wrap">
   <h2>About</h2>
   <div class="about">
-    <div>
+    <div id="aboutText">
       <p>Hey! I'm SLC Aviation, the #2 aviation YouTuber in Salt Lake City (for now). I've been posting since May 2025.</p>
       <p>Most days I put out a Short: planes at SLC, anything good that comes through Provo (like the F-16 and the Allegiant A320), skits with my model planes, and the occasional edit or Trailmakers build.</p>
       <p>If you like planes, you'll like it here. Subscribe so you don't miss the next one.</p>
     </div>
-    <dl>
+    <dl id="facts">
       <div><dt>Home airport</dt><dd>KSLC</dd></div>
       <div><dt>Also spotting at</dt><dd>KPVU</dd></div>
       <div><dt>Reading right now</dt><dd>Super Sonic Saints 2 (John Bytheway)</dd></div>
@@ -172,9 +175,9 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
   </div>
 </div></section>
 
-<section><div class="wrap">
+<section id="friendsSec"><div class="wrap">
   <h2>Friends of the channel</h2>
-  <ul class="friends">
+  <ul class="friends" id="friends">
     <li><a href="https://www.youtube.com/@Tomaviation777" target="_blank" rel="noopener">Tom _aviation_777</a> <span>@Tomaviation777</span></li>
     <li><a href="https://www.youtube.com/@pvuspotter" target="_blank" rel="noopener">PVU Spotter</a> <span>@pvuspotter</span></li>
     <li><a href="https://www.youtube.com/@inter-games-ut" target="_blank" rel="noopener">Intermountain Games</a> <span>@inter-games-ut</span></li>
@@ -183,7 +186,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 </div></section>
 
 <footer><div class="wrap">
-  <span>© <span id="yr"></span> SLC Aviation · Salt Lake City, UT · <a href="post.html" style="color:inherit">post</a></span>
+  <span>© <span id="yr"></span> SLC Aviation · Salt Lake City, UT · <a href="post.html" style="color:inherit">admin</a></span>
   <a href="https://www.youtube.com/@SLCAviation_official" target="_blank" rel="noopener">youtube.com/@SLCAviation_official</a>
 </div></footer>
 
@@ -278,6 +281,21 @@ $('#posts').onclick = e => {
 fetch('posts.json?t=' + Date.now()).then(r => r.ok ? r.json() : []).catch(() => [])
   .then(list => { POSTS = list; showPosts(); });
 $('#yr').textContent = new Date().getFullYear();
+
+// editable site text — site.json is written by the admin page (post.html)
+function applySite(S){
+  const set = (sel, v) => { if (v != null && v !== '') document.querySelectorAll(sel).forEach(el => el.textContent = v); };
+  set('#subs', S.subs); set('#vids', S.videos); set('.vids', S.videos); set('#tagline', S.tagline);
+  if (S.notice) { $('#notice').textContent = S.notice; $('#notice').hidden = false; }
+  if (S.about) $('#aboutText').innerHTML = S.about.split(/\n\s*\n/).map(p => `<p>${esc(p.trim())}</p>`).join('');
+  if (S.facts) $('#facts').innerHTML = S.facts.filter(f => f[0] || f[1]).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('');
+  if (S.friends) $('#friends').innerHTML = S.friends.filter(f => f[0]).map(([n, h]) => { h = (h || '').replace(/^@/, '');
+    return h ? `<li><a href="https://www.youtube.com/@${encodeURIComponent(h)}" target="_blank" rel="noopener">${esc(n)}</a> <span>@${esc(h)}</span></li>` : `<li>${esc(n)}</li>`; }).join('');
+  const show = S.show || {};
+  [['spotting','#spotting'],['videos','#videos'],['about','#about'],['friends','#friendsSec']].forEach(([k, sel]) => { $(sel).hidden = show[k] === false; });
+  document.querySelectorAll('.top nav a[href^="#"]').forEach(a => { a.hidden = $(a.getAttribute('href')).hidden; });
+}
+fetch('site.json?t=' + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null).then(S => S && applySite(S));
 </script>
 </body>
 </html>
