@@ -254,8 +254,11 @@ let TOKEN = store.get('token', ''), REPO = store.get('repo', guessRepo()), conne
 $('#tok').value = TOKEN; $('#repo').value = REPO;
 function say(msg, cls){ $('#status').textContent = msg; $('#status').className = 'status ' + (cls || ''); }
 async function gh(path, opts = {}){
-  const r = await fetch(`https://api.github.com/repos/${REPO}/${path}`, {
-    ...opts, cache: 'no-store',
+  // No cache:'no-store' here: Safari turns it into extra request headers that GitHub's
+  // CORS rules reject ("Load failed"). Bust the cache on reads with a query string instead.
+  const bust = (opts.method || 'GET') === 'GET' ? (path.includes('?') ? '&' : '?') + 't=' + Date.now() : '';
+  const r = await fetch(`https://api.github.com/repos/${REPO}/${path}${bust}`, {
+    ...opts,
     headers: { Authorization: `Bearer ${TOKEN}`, Accept: 'application/vnd.github+json', ...(opts.body ? { 'Content-Type': 'application/json' } : {}) }
   });
   if (!r.ok && !(opts.allow404 && r.status === 404)) {
@@ -274,15 +277,17 @@ async function writePosts(list, sha, msg){
   const content = b64(new TextEncoder().encode(JSON.stringify(list, null, 1) + '\n'));
   return gh('contents/posts.json', { method: 'PUT', body: JSON.stringify({ message: msg, content, sha }) });
 }
+function badToken(t){ return /[^\x21-\x7e]/.test(t); }
 async function connect(){
   if (!TOKEN) { connected = false; $('#conn').textContent = 'Not connected yet. You only have to do this once on each device.'; $('#conn').className = 'conn'; updateButtons(); return; }
+  if (badToken(TOKEN)) { connected = false; $('#conn').textContent = '✗ That token has a space or odd character in it. Copy it again from GitHub and paste it.'; $('#conn').className = 'conn'; $('#conn').style.color = 'var(--yt)'; updateButtons(); return; }
   $('#conn').textContent = 'Checking…'; $('#conn').className = 'conn';
   try {
     const r = await gh('');
     if (!r.permissions || !r.permissions.push) throw new Error('This token can read the repo but not change it. Set Contents to "Read and write".');
     connected = true; $('#conn').textContent = `✓ Connected to ${REPO}`; $('#conn').className = 'conn ok';
     $('#setup details').open = false; loadList();
-  } catch (e) { connected = false; $('#conn').textContent = '✗ ' + e.message; $('#conn').className = 'conn'; $('#conn').style.color = 'var(--yt)'; }
+  } catch (e) { connected = false; $('#conn').textContent = '✗ ' + (/load failed|failed to fetch|networkerror/i.test(e.message) ? "Couldn't reach GitHub. Check your internet (some school or parental-control Wi-Fi blocks api.github.com) and try again." : e.message); $('#conn').className = 'conn'; $('#conn').style.color = 'var(--yt)'; }
   updateButtons();
 }
 $('#saveTok').onclick = () => { TOKEN = $('#tok').value.trim(); REPO = $('#repo').value.trim() || guessRepo(); store.set('token', TOKEN); store.set('repo', REPO); $('#conn').style.color = ''; connect(); };
