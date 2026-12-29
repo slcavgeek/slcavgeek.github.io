@@ -171,11 +171,10 @@ svg.ic{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;strok
 <nav class="bottom" id="bottom"></nav>
 
 <script src="config.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 // ======================================================================
-//  PLEN: social app for avgeeks. Data lives in Supabase (see setup.sql).
-//  With no keys in config.js it runs in demo mode (this browser only).
+//  PLEN: social app for avgeeks. Data lives in a Google Sheet through Apps Script
+//  (plen-backend/Code.gs). With no URL in config.js it runs in demo mode (this browser only).
 // ======================================================================
 const PAGE = 15;
 const $ = (s, el = document) => el.querySelector(s);
@@ -186,94 +185,44 @@ const countBy = arr => Object.entries(arr.reduce((m, k) => (m[k] = (m[k] || 0) +
 const clean = (s, n) => String(s || '').trim().slice(0, n);
 const PLANE = '<svg viewBox="0 0 64 64" width="70%" height="70%"><path d="M8 36l20-4 10-18h6l-5 17 15-3 4-6h4l-2 10 2 10h-4l-4-6-15-3 5 17h-6L28 40 8 36z" fill="#141414" transform="rotate(-8 32 32)"/></svg>';
 
-// ---------------------------------------------------------------- Supabase
-function SupaDB(cfg){
-  const sb = supabase.createClient(cfg.url, cfg.key);
-  const EMAIL = u => `${u}@plen.slcavgeek.github.io`;      // usernames only: no real emails collected
-  const SEL = 'id,text,image_url,airport,aircraft,airline,reg,created_at,user_id,author:profiles!posts_user_id_fkey(id,username,display_name,avatar_url),likes(user_id),comments(count)';
+// ---------------------------------------------------------------- Google Sheets (Apps Script)
+function SheetDB(url){
+  let token = ''; try { token = localStorage.getItem('plen_token') || ''; } catch {}
   let me = null;
-  const ok = ({ data, error }) => { if (error) throw new Error(error.message); return data; };
-  const user = u => u && { id: u.id, username: u.username, display_name: u.display_name || u.username, avatar: u.avatar_url,
-                           bio: u.bio || '', home_airport: u.home_airport || '', is_admin: !!u.is_admin, banned: !!u.banned };
-  const post = p => ({ id: p.id, text: p.text, image: p.image_url, airport: p.airport, aircraft: p.aircraft, airline: p.airline, reg: p.reg,
-                       created_at: p.created_at, user_id: p.user_id, author: user(p.author), likes: p.likes.length,
-                       liked: !!me && p.likes.some(l => l.user_id === me.id), comments: (p.comments[0] || {}).count || 0 });
-  async function loadMe(){
-    const { data: { session } } = await sb.auth.getSession();
-    me = session ? user(ok(await sb.from('profiles').select('*').eq('id', session.user.id).maybeSingle())) : null;
-    return me;
+  const keep = t => { token = t || ''; try { t ? localStorage.setItem('plen_token', t) : localStorage.removeItem('plen_token'); } catch {} };
+  async function api(action, data = {}){
+    let r;
+    // text/plain keeps this a "simple" request, so Apps Script doesn't need CORS preflight
+    try { r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, token, ...data }) }); }
+    catch { throw new Error("Couldn't reach Plen's server. Check your internet."); }
+    let j; try { j = await r.json(); } catch { throw new Error('Plen\'s server sent a weird answer. Is the Apps Script deployed with access "Anyone"?'); }
+    if (j.error) throw new Error(j.error);
+    return j.data;
   }
-  async function upload(blob, kind){
-    const path = `${me.id}/${kind}-${Date.now()}.jpg`;
-    ok(await sb.storage.from('plen').upload(path, blob, { contentType: 'image/jpeg' }));
-    return sb.storage.from('plen').getPublicUrl(path).data.publicUrl;
-  }
-  const count = async q => { const r = await q; if (r.error) throw new Error(r.error.message); return r.count || 0; };
+  const b64 = blob => new Promise(res => { const f = new FileReader(); f.onload = () => res(String(f.result).split(',')[1]); f.readAsDataURL(blob); });
+  const login = d => { keep(d.token); me = d.me; return me; };
   return {
-    live: true, get me(){ return me; }, init: loadMe,
-    async signUp(u, pw){
-      if (ok(await sb.from('profiles').select('id').eq('username', u).maybeSingle())) throw new Error('That username is taken.');
-      const r = await sb.auth.signUp({ email: EMAIL(u), password: pw, options: { data: { username: u } } });
-      if (r.error) throw new Error(r.error.message);
-      if (!r.data.session) throw new Error('Supabase is asking for email confirmation. In Supabase turn OFF Authentication → Sign In / Providers → Email → "Confirm email".');
-      return loadMe();
-    },
-    async signIn(u, pw){
-      const r = await sb.auth.signInWithPassword({ email: EMAIL(u), password: pw });
-      if (r.error) throw new Error(/invalid login/i.test(r.error.message) ? 'Wrong username or password.' : r.error.message);
-      return loadMe();
-    },
-    async signOut(){ await sb.auth.signOut(); me = null; },
-    async feed({ following, airport, userId, aircraft, before } = {}){
-      let q = sb.from('posts').select(SEL).order('created_at', { ascending: false }).limit(PAGE);
-      if (following) { const ids = ok(await sb.from('follows').select('following').eq('follower', me.id)).map(f => f.following); q = q.in('user_id', [me.id, ...ids]); }
-      if (airport) q = q.eq('airport', airport);
-      if (userId) q = q.eq('user_id', userId);
-      if (aircraft) q = q.ilike('aircraft', `%${aircraft.replace(/[%_,()\\]/g, '')}%`);
-      if (before) q = q.lt('created_at', before);
-      return ok(await q).map(post);
-    },
-    async post(id){ const p = ok(await sb.from('posts').select(SEL).eq('id', id).maybeSingle()); return p && post(p); },
-    async createPost(d){
-      const image_url = d.blob ? await upload(d.blob, 'post') : '';
-      ok(await sb.from('posts').insert({ user_id: me.id, text: d.text, image_url, airport: d.airport, aircraft: d.aircraft, airline: d.airline, reg: d.reg }));
-    },
-    async deletePost(p){
-      ok(await sb.from('posts').delete().eq('id', p.id));
-      const m = (p.image || '').match(/\/object\/public\/plen\/(.+)$/);
-      if (m) await sb.storage.from('plen').remove([decodeURIComponent(m[1])]);
-    },
-    async like(id, on){ ok(on ? await sb.from('likes').insert({ post_id: id, user_id: me.id }) : await sb.from('likes').delete().eq('post_id', id).eq('user_id', me.id)); },
-    async comments(id){
-      return ok(await sb.from('comments').select('id,text,created_at,user_id,author:profiles!comments_user_id_fkey(id,username,display_name,avatar_url)').eq('post_id', id).order('created_at'))
-        .map(c => ({ ...c, author: user(c.author) }));
-    },
-    async addComment(id, text){ ok(await sb.from('comments').insert({ post_id: id, user_id: me.id, text })); },
-    async deleteComment(id){ ok(await sb.from('comments').delete().eq('id', id)); },
-    async profile(username){
-      const u = ok(await sb.from('profiles').select('*').eq('username', username).maybeSingle()); if (!u) return null;
-      const [followers, following, posts, mine] = await Promise.all([
-        count(sb.from('follows').select('*', { count: 'exact', head: true }).eq('following', u.id)),
-        count(sb.from('follows').select('*', { count: 'exact', head: true }).eq('follower', u.id)),
-        count(sb.from('posts').select('*', { count: 'exact', head: true }).eq('user_id', u.id)),
-        me ? sb.from('follows').select('follower').eq('follower', me.id).eq('following', u.id).maybeSingle() : { data: null }]);
-      return { ...user(u), followers, following, posts, isFollowing: !!mine.data };
-    },
-    async follow(uid, on){ ok(on ? await sb.from('follows').insert({ follower: me.id, following: uid }) : await sb.from('follows').delete().eq('follower', me.id).eq('following', uid)); },
-    async updateProfile(d){
-      const patch = { display_name: d.display_name, bio: d.bio, home_airport: d.home_airport };
-      if (d.avatarBlob) patch.avatar_url = await upload(d.avatarBlob, 'avatar');
-      ok(await sb.from('profiles').update(patch).eq('id', me.id));
-      return loadMe();
-    },
-    async report(postId, reason){ ok(await sb.from('reports').insert({ post_id: postId, reporter: me.id, reason })); },
-    async reports(){
-      return ok(await sb.from('reports').select('id,reason,created_at,post_id,reporter:profiles!reports_reporter_fkey(username)').order('created_at', { ascending: false }))
-        .map(r => ({ ...r, reporter: r.reporter ? r.reporter.username : '?' }));
-    },
-    async dismissReport(id){ ok(await sb.from('reports').delete().eq('id', id)); },
-    async ban(uid, on){ ok(await sb.rpc('set_ban', { uid, b: on })); },
-    async airports(){ return countBy(ok(await sb.from('posts').select('airport').neq('airport', '').order('created_at', { ascending: false }).limit(1000)).map(r => r.airport)); }
+    live: true, get me(){ return me; },
+    async init(){ if (!token) return null; me = await api('me'); if (!me) keep(''); return me; },
+    signUp: async (username, password) => login(await api('signup', { username, password })),
+    signIn: async (username, password) => login(await api('signin', { username, password })),
+    async signOut(){ try { await api('signout'); } catch {} keep(''); me = null; },
+    feed: opts => api('feed', opts),
+    post: id => api('post', { id }),
+    async createPost(d){ const { blob, ...rest } = d; await api('createPost', { ...rest, image: blob ? await b64(blob) : '' }); },
+    deletePost: p => api('deletePost', { id: p.id }),
+    like: (id, on) => api('like', { id, on }),
+    comments: id => api('comments', { id }),
+    addComment: (id, text) => api('addComment', { id, text }),
+    deleteComment: id => api('deleteComment', { id }),
+    profile: username => api('profile', { username }),
+    follow: (uid, on) => api('follow', { uid, on }),
+    async updateProfile(d){ const { avatarBlob, ...rest } = d; me = await api('updateProfile', { ...rest, avatar: avatarBlob ? await b64(avatarBlob) : '' }); return me; },
+    report: (post_id, reason) => api('report', { post_id, reason }),
+    reports: () => api('reports'),
+    dismissReport: id => api('dismissReport', { id }),
+    ban: (uid, on) => api('ban', { uid, on }),
+    airports: () => api('airports')
   };
 }
 
@@ -635,7 +584,7 @@ async function pagePost(id){
       ${me && (me.id === c.user_id || me.is_admin) ? `<button data-del="${esc(c.id)}">Delete</button>` : ''}</div>`).join('') : '<div class="empty">No comments yet.</div>';
   }
   load().catch(fail);
-  $('#cmts').onclick = async e => { const b = e.target.closest('[data-del]'); if (!b || !confirm('Delete this comment?')) return; try { await DB.deleteComment(+b.dataset.del || b.dataset.del); load(); } catch (err) { fail(err); } };
+  $('#cmts').onclick = async e => { const b = e.target.closest('[data-del]'); if (!b || !confirm('Delete this comment?')) return; try { await DB.deleteComment(b.dataset.del); load(); } catch (err) { fail(err); } };
   if ($('#cf')) $('#cf').onsubmit = async e => {
     e.preventDefault(); if (needLogin()) return;
     const t = clean($('#ct').value, 500); if (!t) return;
@@ -692,7 +641,7 @@ async function pageReports(){
       <p>${esc(r.reason || '(no reason)')}</p><a href="#/p/${esc(r.post_id)}" style="text-decoration:underline">Open the post</a></div>
       <button data-dis="${esc(r.id)}">Dismiss</button></div>`).join('') : '<div class="empty">No reports. Everyone is being nice 👍</div>';
   };
-  $('#rl').onclick = async e => { const b = e.target.closest('[data-dis]'); if (!b) return; try { await DB.dismissReport(+b.dataset.dis); load(); } catch (x) { fail(x); } };
+  $('#rl').onclick = async e => { const b = e.target.closest('[data-dis]'); if (!b) return; try { await DB.dismissReport(b.dataset.dis); load(); } catch (x) { fail(x); } };
   load().catch(fail);
 }
 
@@ -701,7 +650,7 @@ function pageAbout(){
   V().innerHTML = `${head('About Plen', true)}<div class="form">
     <p>Plen is a social app for avgeeks: post your spotting pics, tag the airport, aircraft and registration, and plen 👍 other people's spots.</p>
     ${DB.live ? '' : `<div class="rules" style="margin-top:16px"><b>This copy is in demo mode.</b> Everything you post stays in this browser only.
-      To make Plen live for everyone, the site owner connects a free Supabase database (steps are in setup.sql and config.js).</div>`}
+      To make Plen live for everyone, the site owner connects a Google Sheet (steps are in Code.gs and config.js).</div>`}
     <p style="margin-top:16px"><a class="btn" href="../">← SLC Aviation</a></p></div>`;
 }
 
@@ -717,7 +666,7 @@ async function route(){
     if (a === 'search') return pageExplore('', arg);
     if (a === 'new') return pageNew();
     if (a === 'u') return pageProfile(arg.toLowerCase());
-    if (a === 'p') return pagePost(/^\d+$/.test(arg) ? +arg : arg);
+    if (a === 'p') return pagePost(DB.live ? arg : +arg);
     if (a === 'edit') return pageEdit();
     if (a === 'login' || a === 'signup') return pageLogin(a);
     if (a === 'logout') { await DB.signOut(); toast('Signed out'); location.hash = '#/'; return; }
@@ -728,7 +677,7 @@ async function route(){
 }
 (async () => {
   const cfg = window.PLEN_CONFIG || {};
-  DB = cfg.url && cfg.key && window.supabase ? SupaDB(cfg) : LocalDB();
+  DB = /^https?:\/\//.test(cfg.api || '') ? SheetDB(cfg.api) : LocalDB();
   $('#demo').hidden = DB.live;
   try { await DB.init(); } catch (e) { fail(e); }
   addEventListener('hashchange', route);
