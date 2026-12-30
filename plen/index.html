@@ -6,7 +6,13 @@
 <title>Plen</title>
 <meta name="description" content="Plen: the social app for avgeeks and plane spotters.">
 <meta name="theme-color" content="#f2f1ec">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ffc917'/%3E%3Cpath d='M8 36l20-4 10-18h6l-5 17 15-3 4-6h4l-2 10 2 10h-4l-4-6-15-3 5 17h-6L28 40 8 36z' fill='%23141414' transform='rotate(-8 32 32)'/%3E%3C/svg%3E">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Plen">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
 <style>
@@ -159,6 +165,17 @@ svg.ic{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;strok
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:40;background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-size:15px;max-width:calc(100vw - 32px)}
 .lightbox{position:fixed;inset:0;z-index:35;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;padding:16px;cursor:zoom-out}
 .lightbox img{max-width:100%;max-height:100%}
+.appbar{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--yel);border-bottom:1px solid #e5b310}
+.appbar img{width:40px;height:40px;border-radius:10px}
+.appbar span{flex:1;font-size:14px;line-height:1.3}
+.appbar .x{font-size:22px;padding:0 4px;color:#5c4a00}
+.steps{counter-reset:s;list-style:none;margin-top:16px}
+.steps li{counter-increment:s;display:flex;gap:12px;align-items:flex-start;margin-bottom:14px}
+.steps li::before{content:counter(s);flex:none;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px}
+.share{display:inline-block;vertical-align:-4px;width:20px;height:20px}
+.apphero{display:flex;gap:16px;align-items:center;margin-bottom:8px}
+.apphero img{width:84px;height:84px;border-radius:20px;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+@media (display-mode: standalone){.mtop{padding-top:calc(10px + env(safe-area-inset-top))}}
 </style>
 </head>
 <body>
@@ -183,7 +200,7 @@ const safeUrl = u => /^(https:\/\/|data:image\/)/.test(u || '') ? u : '';
 const USER_RE = /^[a-z0-9_]{3,20}$/;
 const countBy = arr => Object.entries(arr.reduce((m, k) => (m[k] = (m[k] || 0) + 1, m), {})).sort((a, b) => b[1] - a[1]);
 const clean = (s, n) => String(s || '').trim().slice(0, n);
-const PLANE = '<svg viewBox="0 0 64 64" width="70%" height="70%"><path d="M8 36l20-4 10-18h6l-5 17 15-3 4-6h4l-2 10 2 10h-4l-4-6-15-3 5 17h-6L28 40 8 36z" fill="#141414" transform="rotate(-8 32 32)"/></svg>';
+const PLANE = '<svg viewBox="0 0 64 64" width="72%" height="72%"><path d="M32 4C35 4 36 8 36 12V24L58 36V41L36 35V48L43 53V57L32 54L21 57V53L28 48V35L6 41V36L28 24V12C28 8 29 4 32 4Z" fill="#141414" transform="rotate(45 32 32)"/></svg>';
 
 // ---------------------------------------------------------------- Google Sheets (Apps Script)
 function SheetDB(url){
@@ -290,6 +307,7 @@ const IC = {
   plus: '<path d="M12 5v14M5 12h14"/>',
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
   flag: '<path d="M5 21V4h11l-2 4 2 4H5"/>',
+  phone: '<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/>',
   out: '<path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 17l-5-5 5-5M5 12h11"/>'
 };
 const ic = n => `<svg class="ic" viewBox="0 0 24 24">${IC[n]}</svg>`;
@@ -350,6 +368,7 @@ function chrome(active){
   $('#side').innerHTML = `<a class="logo" href="#/"><i>${PLANE}</i>Plen</a>
     ${nav.map(([h, i, t]) => `<a class="nav ${active === i ? 'on' : ''}" href="${me || i !== 'user' ? h : '#/login'}">${ic(i)}${t}</a>`).join('')}
     <a class="btn yel postbtn" href="#/new">${ic('plus')} Post a spot</a>
+    ${INSTALLED ? '' : `<a class="nav" href="#/app" style="font-size:15px;margin-top:6px">${ic('phone')}Get the app</a>`}
     ${me ? `<a class="mebox" href="#/u/${esc(me.username)}">${avatar(me, 38)}<span><b>${esc(me.display_name)}</b><small>@${esc(me.username)}</small></span></a>
             <a class="nav" href="#/logout" style="font-size:15px;color:var(--gray)">${ic('out')}Sign out</a>`
          : `<a class="btn dark" href="#/login" style="margin-top:auto">Sign in</a>`}`;
@@ -426,6 +445,7 @@ async function pageHome(tab){
   const me = DB.me; tab = me && tab === 'following' ? 'following' : 'all';
   V().innerHTML = `${head('Home')}
     <div class="tabs"><a href="#/" class="${tab === 'all' ? 'on' : ''}">Everyone</a><a href="${me ? '#/following' : '#/login'}" class="${tab === 'following' ? 'on' : ''}">Following</a></div>
+    ${appBar()}
     <a class="prompt" href="#/new">${me ? avatar(me, 40) : `<span class="av" style="width:40px;height:40px;background:var(--yel)">${PLANE}</span>`}<span>Spotted something? Post it…</span><b class="btn sm yel">Post</b></a>
     <div id="feed"></div>`;
   feed($('#feed'), { following: tab === 'following' }, tab === 'following' ? 'Nothing yet. Follow some spotters from Explore!' : 'No posts yet. Be the first to post a spot ✈');
@@ -654,6 +674,43 @@ function pageAbout(){
     <p style="margin-top:16px"><a class="btn" href="../">← SLC Aviation</a></p></div>`;
 }
 
+// ---------------------------------------------------------------- web app (install to home screen)
+const INSTALLED = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const SAFARI_MAC = !IOS && /^((?!chrome|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent);
+let installEvt = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if (location.hash === '#/app') pageApp(); });
+addEventListener('appinstalled', () => { installEvt = null; toast('Plen is on your home screen ✈'); });
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === '127.0.0.1')) navigator.serviceWorker.register('sw.js').catch(() => {});
+function appBar(){
+  let hide = false; try { hide = localStorage.getItem('plen_appbar') === 'no'; } catch {}
+  if (INSTALLED || hide || matchMedia('(min-width:761px)').matches) return '';
+  return `<div class="appbar" id="appbar"><img src="icon-192.png" alt=""><span><b>Get the Plen app</b><br>Put it on your home screen. Takes 5 seconds.</span>
+    <a class="btn sm dark" href="#/app">Get</a><button class="x" aria-label="Hide" onclick="try{localStorage.setItem('plen_appbar','no')}catch(e){};this.parentNode.remove()">×</button></div>`;
+}
+const SHARE = '<svg class="share" viewBox="0 0 24 24" fill="none" stroke="#1a73e8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 11v9h14v-9"/></svg>';
+function pageApp(){
+  chrome('');
+  let how;
+  if (INSTALLED) how = `<p style="margin-top:16px">You're already using the Plen app 👍</p>`;
+  else if (installEvt) how = `<button class="btn yel wide" id="inst" style="margin-top:18px">Install Plen</button>
+    <p style="font-size:13px;color:var(--gray);margin-top:10px">It shows up on your home screen / app list like any other app.</p>`;
+  else if (IOS) how = `<ol class="steps">
+    <li><span>Open this page in <b>Safari</b> (if you're in another app's browser, tap ⋯ and pick "Open in Safari").</span></li>
+    <li><span>Tap the <b>Share</b> button ${SHARE} at the bottom of the screen (on iPad it's at the top).</span></li>
+    <li><span>Scroll down and tap <b>Add to Home Screen</b>.</span></li>
+    <li><span>Tap <b>Add</b>. Plen is now on your home screen ✈</span></li></ol>`;
+  else if (SAFARI_MAC) how = `<ol class="steps"><li><span>In the menu bar click <b>File → Add to Dock…</b></span></li><li><span>Click <b>Add</b>. Plen opens from your Dock like a normal app.</span></li></ol>`;
+  else how = `<ol class="steps">
+    <li><span><b>Android (Chrome):</b> tap ⋮ in the top corner, then <b>Add to Home screen</b> or <b>Install app</b>.</span></li>
+    <li><span><b>Computer (Chrome / Edge):</b> click the install icon at the right end of the address bar, or ⋮ → <b>Install Plen</b>.</span></li></ol>`;
+  V().innerHTML = `${head('Get the app', true)}<div class="form">
+    <div class="apphero"><img src="icon-512.png" alt="Plen app icon"><div><h2 style="font-size:28px;font-weight:800;font-stretch:80%;text-transform:uppercase;line-height:1">Plen</h2>
+      <p style="color:var(--gray)">Free · no app store needed</p></div></div>
+    <p>Install Plen and it opens full screen from your home screen, just like a normal app.</p>${how}</div>`;
+  if ($('#inst')) $('#inst').onclick = async () => { installEvt.prompt(); const r = await installEvt.userChoice; installEvt = null; if (r.outcome === 'accepted') pageApp(); };
+}
+
 // ---------------------------------------------------------------- router
 let DB;
 async function route(){
@@ -672,6 +729,7 @@ async function route(){
     if (a === 'logout') { await DB.signOut(); toast('Signed out'); location.hash = '#/'; return; }
     if (a === 'reports') return pageReports();
     if (a === 'about') return pageAbout();
+    if (a === 'app') return pageApp();
     location.hash = '#/';
   } catch (e) { fail(e); }
 }

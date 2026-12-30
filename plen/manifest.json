@@ -1,0 +1,20 @@
+{
+  "id": "/plen/",
+  "name": "Plen",
+  "short_name": "Plen",
+  "description": "The social app for avgeeks and plane spotters.",
+  "start_url": "./#/",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f2f1ec",
+  "theme_color": "#f2f1ec",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Post a spot", "url": "./#/new", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "Explore", "url": "./#/explore", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
+  ]
+}
