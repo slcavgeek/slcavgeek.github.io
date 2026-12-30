@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thumbnail Maker</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../plen/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600;800;900&family=Bebas+Neue&family=IBM+Plex+Mono:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2f1ec;--card:#fff;--ink:#141414;--mute:#6b6a64;--line:#dcdad2;--yel:#ffc917}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121211;--card:#1c1c1a;--ink:#f2f1ec;--mute:#a19f97;--line:#2e2d2a}}
+:root[data-theme="dark"]{--bg:#121211;--card:#1c1c1a;--ink:#f2f1ec;--mute:#a19f97;--line:#2e2d2a}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 Archivo,system-ui,sans-serif}
+header{border-bottom:2px solid var(--ink);padding:10px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header h1{font-size:20px;font-weight:900;margin:0;letter-spacing:-.02em;flex:1}
+header h1 b{background:var(--yel);color:#141414;padding:0 6px}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;padding:16px;max-width:1500px;margin:0 auto}
+@media (max-width:900px){.app{grid-template-columns:1fr}}
+.stage{position:relative;border:2px solid var(--ink);border-radius:12px;overflow:hidden;background:#000;aspect-ratio:16/9;touch-action:none}
+.stage canvas{width:100%;height:100%;display:block;cursor:grab}
+.stage.drag canvas{cursor:grabbing}
+.stage.over{outline:4px dashed var(--yel);outline-offset:-10px}
+.under{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.btn{font:700 14px Archivo;border:2px solid var(--ink);background:var(--card);color:var(--ink);padding:8px 13px;border-radius:10px;cursor:pointer}
+.btn.y{background:var(--yel);color:#141414}
+.btn.sm{padding:4px 9px;font-size:13px}
+.btn:disabled{opacity:.4;cursor:default}
+.panel{display:flex;flex-direction:column;gap:12px}
+.box{background:var(--card);border:2px solid var(--ink);border-radius:12px;padding:12px}
+.box h3{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;font-family:"IBM Plex Mono",monospace;color:var(--mute)}
+label{display:block;font-weight:700;font-size:12.5px;margin:8px 0 3px}
+input[type=text],select{width:100%;font:15px Archivo;padding:8px 10px;border:2px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink)}
+input[type=text]:focus,select:focus{outline:none;border-color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.tpl{border:2px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);font:700 12px Archivo;padding:8px 4px;cursor:pointer}
+.tpl.on{border-color:var(--ink);background:var(--yel);color:#141414}
+.sw{display:flex;flex-wrap:wrap;gap:6px}
+.sw button{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0;position:relative;overflow:hidden}
+.sw button.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+.sw button i{position:absolute;right:0;bottom:0;width:50%;height:50%}
+.stk{display:flex;flex-wrap:wrap;gap:6px}
+.stk button{font-size:20px;width:40px;height:40px;border:2px solid var(--line);border-radius:9px;background:var(--card);cursor:pointer;color:var(--ink)}
+.stk button:hover{border-color:var(--ink)}
+.chk{display:flex;align-items:center;gap:8px;font-weight:600;margin:6px 0}
+.hint{color:var(--mute);font-size:12.5px}
+.sel{background:var(--yel);color:#141414;border-radius:10px;padding:10px;border:2px solid var(--ink)}
+.sel label{margin-top:4px}
+.yt{display:flex;gap:16px;flex-wrap:wrap;margin-top:16px}
+.ytcard{width:300px}
+.ytcard .th{position:relative;border-radius:10px;overflow:hidden;aspect-ratio:16/9;background:#000}
+.ytcard canvas{width:100%;height:100%;display:block}
+.ytcard .dur{position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.8);color:#fff;font:600 12px Archivo;padding:1px 5px;border-radius:4px}
+.ytcard .meta{display:flex;gap:10px;margin-top:10px}
+.ytcard .av{width:36px;height:36px;border-radius:50%;background:#ccc center/cover;flex:none}
+.ytcard .tt{font-weight:700;font-size:15px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ytcard .ch{color:var(--mute);font-size:13px;margin-top:2px}
+.ytcard.small{width:168px}.ytcard.small .tt{font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Thumbnail <b>Maker</b></h1>
+  <span class="hint">1280×720 · YouTube ready</span>
+</header>
+
+<div class="app">
+  <section>
+    <div class="stage" id="stage"><canvas id="cv" width="1280" height="720" aria-label="Thumbnail preview"></canvas></div>
+    <div class="under">
+      <button class="btn y" id="pickBtn">📷 Choose photo</button>
+      <input type="file" id="file" accept="image/*" hidden>
+      <button class="btn y" id="saveBtn">⬇ Download thumbnail</button>
+      <label class="chk" style="margin:0"><input type="checkbox" id="safe"> Show where YouTube covers it</label>
+      <span class="hint" id="info">Drag the photo to move it. Drag text and stickers to place them.</span>
+    </div>
+    <div class="yt">
+      <div class="ytcard"><div class="th"><canvas id="pv1" width="600" height="338"></canvas><span class="dur">0:58</span></div>
+        <div class="meta"><div class="av" id="av1"></div><div><div class="tt" id="ytTitle">Your video title</div><div class="ch">SLC Aviation · 1.2K views · 3 hours ago</div></div></div></div>
+      <div class="ytcard small"><div class="th"><canvas id="pv2" width="336" height="189"></canvas><span class="dur">0:58</span></div>
+        <div class="meta"><div><div class="tt" id="ytTitle2">Your video title</div><div class="ch">SLC Aviation</div></div></div></div>
+      <div style="flex:1;min-width:200px"><label for="title">Video title (just for the preview)</label><input type="text" id="title" placeholder="Delta A350 HEAVY landing at SLC!" maxlength="100">
+        <p class="hint">This is how it looks in the YouTube feed and in the small "up next" list. If you can't read the text small, make it bigger or shorter.</p></div>
+    </div>
+  </section>
+
+  <aside class="panel">
+    <div class="box"><h3>Style</h3><div class="grid" id="tpls"></div></div>
+
+    <div class="box"><h3>Text</h3>
+      <label for="t1">Big text</label><input type="text" id="t1" maxlength="40">
+      <label for="t2">Second line</label><input type="text" id="t2" maxlength="60">
+      <label for="font">Font</label>
+      <select id="font"><option value="Anton">Anton (tall + loud)</option><option value="Archivo">Archivo Black (wide)</option><option value="Bebas Neue">Bebas Neue (clean)</option></select>
+      <label class="chk"><input type="checkbox" id="caps" checked> ALL CAPS</label>
+    </div>
+
+    <div class="box"><h3>Colors</h3><div class="sw" id="colors"></div><p class="hint" id="colorName" style="margin:6px 0 0"></p></div>
+
+    <div class="box"><h3>Stickers</h3><div class="stk" id="stickers"></div>
+      <div class="sel" id="selBox" hidden style="margin-top:10px">
+        <b id="selName">Selected</b>
+        <label for="selSize">Size</label><input type="range" id="selSize" min="0.3" max="3" step="0.01">
+        <label for="selRot" id="selRotL">Turn</label><input type="range" id="selRot" min="-180" max="180" step="1">
+        <div class="under" style="margin-top:6px"><button class="btn sm" id="selColor">Change color</button><button class="btn sm" id="selDel">Delete</button><button class="btn sm" id="selDone">Done</button></div>
+      </div>
+    </div>
+
+    <div class="box"><h3>Photo</h3>
+      <label for="zoom">Zoom</label><input type="range" id="zoom" min="1" max="3" step="0.01" value="1">
+      <label for="bright">Brightness</label><input type="range" id="bright" min="0.6" max="1.5" step="0.01" value="1">
+      <label for="contrast">Contrast</label><input type="range" id="contrast" min="0.6" max="1.6" step="0.01" value="1">
+      <label for="sat">Color boost</label><input type="range" id="sat" min="0" max="2" step="0.01" value="1">
+      <div class="under"><button class="btn sm" id="pop">✨ Make it pop</button><button class="btn sm" id="flip">↔ Flip</button><button class="btn sm" id="reset">Reset</button></div>
+      <label class="chk"><input type="checkbox" id="vig" checked> Dark edges</label>
+      <label class="chk"><input type="checkbox" id="badge" checked> SLC Aviation badge</label>
+    </div>
+  </aside>
+</div>
+
+<script>
+'use strict';
+const W = 1280, H = 720;
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+const $ = id => document.getElementById(id);
+const PFP = 'https://yt3.googleusercontent.com/T06iA0U46Tl_AlH-tYb1-ONmencY5QxM_uLcaXplPSvXfgYt4F5dptYaO93Dhf31tU1ov1Y4sg=s176-c-k-c0x00ffffff-no-rj';
+$('av1').style.backgroundImage = `url("${PFP}")`;
+
+const COLORS = [
+  ['SLC Yellow','#ffc917','#141414'],['Red Alert','#e8231b','#ffffff'],['Sky Blue','#2f8cff','#ffffff'],['Neon Green','#39e75f','#141414'],
+  ['Delta colors','#c8102e','#0b2d5b'],['Southwest colors','#304cb2','#ffbf27'],['United colors','#0a5ca8','#ffffff'],['American colors','#0078d2','#c30019'],
+  ['Alaska colors','#01426a','#64ccc9'],['Allegiant colors','#f29a00','#0b3c6e'],['Breeze colors','#1c2a55','#4fc3e8'],['Frontier colors','#248168','#ffffff'],
+  ['JetBlue colors','#0b2d6b','#3fa9f5'],['Spirit colors','#ffe600','#141414'],['FedEx colors','#4d148c','#ff6600'],['UPS colors','#3b2414','#ffb500'],
+];
+const TEMPLATES = {
+  bold:    {name:'Big & Bold', t1:'HEAVY!', t2:'A350 LANDING'},
+  banner:  {name:'Banner', t1:'FIRST TIME AT SLC', t2:'RARE VISITOR'},
+  split:   {name:'Split', t1:'747', t2:'AT SLC?!'},
+  breaking:{name:'Breaking', t1:'GO-AROUND AT KSLC', t2:'BREAKING'},
+  spotter: {name:'Spotter card', t1:'Allegiant A320', t2:'N245NV · KPVU · DEPARTURE'},
+  shout:   {name:'Shout', t1:'WOW', t2:''},
+};
+const STICKERS = [['arrow','➜'],['circle','⭕'],['emoji','😱'],['emoji','🔥'],['emoji','✈️'],['emoji','👀'],['emoji','🤯'],['emoji','😳'],['emoji','⚠️'],['emoji','💀'],['tag','NEW'],['tag','RARE']];
+
+/* ---------- state ---------- */
+let S = load() || { tpl:'bold', color:0, font:'Anton', caps:true, vig:true, badge:true, t1:TEMPLATES.bold.t1, t2:TEMPLATES.bold.t2 };
+let photo = null, adj = null;               // photo: Image; adj: canvas with brightness/contrast/color applied
+let P = { zoom:1, x:0, y:0, flip:false, bright:1, contrast:1, sat:1 };
+let items = [];                              // stickers: {kind, txt, x, y, size, rot, color}
+let off = { t1:[0,0], t2:[0,0], badge:[0,0] }; // drag offsets for template text
+let boxes = [];                              // hit boxes from last draw
+let sel = null;
+function load(){ try { return JSON.parse(localStorage.getItem('thumbs_v1')); } catch { return null; } }
+function keep(){ try { localStorage.setItem('thumbs_v1', JSON.stringify(S)); } catch {} }
+
+/* ---------- photo handling ---------- */
+function setPhoto(file){
+  if (!file || !/^image\//.test(file.type)) return;
+  const u = URL.createObjectURL(file), img = new Image();
+  img.onload = () => { photo = img; P.zoom = 1; P.x = P.y = 0; $('zoom').value = 1; makeAdj(); draw(); $('info').textContent = 'Drag the photo to move it. Drag text and stickers to place them.'; };
+  img.onerror = () => { $('info').textContent = "Couldn't open that file. Try a JPG or PNG."; };
+  img.src = u;
+}
+function makeAdj(){
+  if (!photo) { adj = null; return; }
+  const k = Math.min(1, 2000 / Math.max(photo.naturalWidth, photo.naturalHeight));
+  const c = adj && adj.width === Math.round(photo.naturalWidth * k) ? adj : document.createElement('canvas');
+  c.width = Math.round(photo.naturalWidth * k); c.height = Math.round(photo.naturalHeight * k);
+  const x = c.getContext('2d', {willReadFrequently:true}); x.drawImage(photo, 0, 0, c.width, c.height);
+  if (P.bright !== 1 || P.contrast !== 1 || P.sat !== 1) {
+    const d = x.getImageData(0, 0, c.width, c.height), a = d.data, b = P.bright, ct = P.contrast, s = P.sat;
+    for (let i = 0; i < a.length; i += 4) {
+      let r = a[i] * b, g = a[i + 1] * b, bl = a[i + 2] * b;
+      r = (r - 128) * ct + 128; g = (g - 128) * ct + 128; bl = (bl - 128) * ct + 128;
+      const l = .299 * r + .587 * g + .114 * bl;
+      a[i] = l + (r - l) * s; a[i + 1] = l + (g - l) * s; a[i + 2] = l + (bl - l) * s;
+    }
+    x.putImageData(d, 0, 0);
+  }
+  adj = c;
+}
+let adjTimer = 0;
+const queueAdj = () => { cancelAnimationFrame(adjTimer); adjTimer = requestAnimationFrame(() => { makeAdj(); draw(); }); };
+
+/* ---------- drawing helpers ---------- */
+const col = () => (COLORS[S.color] || COLORS[0]).slice(1);
+const cap = t => S.caps ? String(t).toUpperCase() : String(t);
+const fontOf = (px, fam = S.font) => fam === 'Archivo' ? `900 ${px}px Archivo` : `${px}px "${fam}"`;
+function fit(text, px, maxW, fam){ ctx.font = fontOf(px, fam); const w = ctx.measureText(text).width; if (w > maxW) { px = Math.floor(px * maxW / w); ctx.font = fontOf(px, fam); } return px; }
+// draws outlined text; returns its box
+function say(key, text, x, y, px, o = {}){
+  if (!text) return;
+  const [dx, dy] = off[key] || [0, 0]; x += dx; y += dy;
+  const fam = o.fam || S.font, maxW = o.maxW || W - 100;
+  px = fit(text, px, maxW, fam);
+  ctx.textAlign = o.align || 'left'; ctx.textBaseline = 'alphabetic';
+  const w = ctx.measureText(text).width, left = o.align === 'center' ? x - w / 2 : o.align === 'right' ? x - w : x;
+  const top = y - px * (fam === 'Bebas Neue' ? .72 : fam === 'Anton' ? .78 : .74);
+  if (o.box) { ctx.fillStyle = o.box; const p = o.pad ?? px * .18; roundRect(left - p, top - p, w + p * 2, (y - top) + p * 2 + px * .02, o.r ?? 8); ctx.fill(); }
+  if (o.stroke) { ctx.lineJoin = 'round'; ctx.miterLimit = 2; ctx.lineWidth = px * (o.sw || .14); ctx.strokeStyle = o.stroke; ctx.strokeText(text, x, y); }
+  if (o.shadow !== false && !o.box) { ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = px * .18; ctx.shadowOffsetY = px * .05; ctx.fillStyle = o.fill; ctx.fillText(text, x, y); ctx.restore(); }
+  ctx.fillStyle = o.fill; ctx.fillText(text, x, y);
+  boxes.push({ key, kind:'text', x:left - 10, y:top - 10, w:w + 20, h:(y - top) + 24 });
+}
+function roundRect(x, y, w, h, r){ ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+
+function drawPhoto(shiftX = 0){
+  if (!adj) {
+    const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#6fb2ff'); g.addColorStop(1, '#dcefff'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(20,20,20,.35)'; ctx.font = '600 34px Archivo'; ctx.textAlign = 'center'; ctx.fillText('Drop a plane photo here  ·  or click "Choose photo"', W / 2, H - 50);
+    return;
+  }
+  const cover = Math.max(W / adj.width, H / adj.height) * P.zoom, w = adj.width * cover, h = adj.height * cover;
+  // keep the photo covering the frame
+  const maxX = (w - W) / 2, maxY = (h - H) / 2; P.x = Math.max(-maxX, Math.min(maxX, P.x)); P.y = Math.max(-maxY, Math.min(maxY, P.y));
+  ctx.save(); ctx.translate(W / 2 + P.x + shiftX, H / 2 + P.y); if (P.flip) ctx.scale(-1, 1);
+  ctx.drawImage(adj, -w / 2, -h / 2, w, h); ctx.restore();
+}
+function vignette(){
+  if (!S.vig) return;
+  const g = ctx.createRadialGradient(W / 2, H / 2, H * .35, W / 2, H / 2, W * .75); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.55)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+}
+function planeIcon(cx, cy, s, color){
+  const p = new Path2D('M32 4C35 4 36 8 36 12V24L58 36V41L36 35V48L43 53V57L32 54L21 57V53L28 48V35L6 41V36L28 24V12C28 8 29 4 32 4Z');
+  ctx.save(); ctx.translate(cx, cy); ctx.rotate(Math.PI / 4); ctx.scale(s / 64, s / 64); ctx.translate(-32, -32); ctx.fillStyle = color; ctx.fill(p); ctx.restore();
+}
+function badge(corner = 'tr'){
+  if (!S.badge) return;
+  ctx.font = '900 30px Archivo'; const tw = ctx.measureText('SLC AVIATION').width, bw = tw + 84, bh = 58;
+  let x = corner === 'tl' ? 34 : W - bw - 34, y = 34; x += off.badge[0]; y += off.badge[1];
+  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 14; ctx.fillStyle = '#141414'; roundRect(x, y, bw, bh, 29); ctx.fill(); ctx.restore();
+  ctx.fillStyle = '#ffc917'; ctx.beginPath(); ctx.arc(x + 29, y + 29, 21, 0, Math.PI * 2); ctx.fill(); planeIcon(x + 29, y + 29, 30, '#141414');
+  ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText('SLC AVIATION', x + 62, y + bh / 2 + 2); ctx.textBaseline = 'alphabetic';
+  boxes.push({ key:'badge', kind:'text', x, y, w:bw, h:bh });
+}
+
+/* ---------- templates ---------- */
+const DRAW = {
+  bold(){ const [a] = col(); drawPhoto(); vignette();
+    const g = ctx.createLinearGradient(0, 0, W * .7, 0); g.addColorStop(0, 'rgba(0,0,0,.6)'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    say('t1', cap(S.t1), 60, 330, 210, {fill:'#fff', stroke:'#000', maxW:W * .62});
+    say('t2', cap(S.t2), 64, 470, 110, {fill:a, stroke:'#000', maxW:W * .62}); badge(); },
+  banner(){ const [a, b] = col(); drawPhoto(); vignette();
+    ctx.save(); ctx.translate(0, H - 190); ctx.rotate(-.025); ctx.fillStyle = a; ctx.fillRect(-20, 0, W + 40, 230); ctx.restore();
+    say('t1', cap(S.t1), W / 2, H - 52, 118, {fill:b, align:'center', maxW:W - 120, shadow:false});
+    say('t2', cap(S.t2), 50, 120, 64, {fill:'#141414', box:'#fff', maxW:W * .5}); badge(); },
+  split(){ const [a, b] = col(); drawPhoto(230); vignette();
+    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 30; ctx.fillStyle = a; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(560, 0); ctx.lineTo(440, H); ctx.lineTo(0, H); ctx.fill(); ctx.restore();
+    say('t1', cap(S.t1), 50, 360, 250, {fill:b, maxW:420, shadow:false});
+    say('t2', cap(S.t2), 54, 490, 110, {fill:b === '#ffffff' ? '#141414' : '#fff', maxW:380, shadow:false}); badge(); },
+  breaking(){ const [a] = col(); drawPhoto(); vignette();
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, H - 200, W, 130); ctx.fillStyle = '#141414'; ctx.fillRect(0, H - 70, W, 70);
+    ctx.font = '600 30px "IBM Plex Mono"'; ctx.fillStyle = a; ctx.textAlign = 'left'; ctx.fillText('● LIVE', 40, H - 25);
+    ctx.fillStyle = '#fff'; ctx.fillText('SLC AVIATION  ·  SALT LAKE CITY INTL', 190, H - 25);
+    say('t1', cap(S.t1), 40, H - 100, 96, {fill:'#141414', maxW:W - 80, shadow:false});
+    say('t2', cap(S.t2), 40, H - 230, 70, {fill:'#fff', box:'#e8231b', r:4, maxW:W * .6}); badge(); },
+  spotter(){ const [a] = col(); drawPhoto(); if (S.vig) vignette();
+    const g = ctx.createLinearGradient(0, H * .45, 0, H); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.85)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = a; ctx.fillRect(50 + off.t1[0], H - 205 + off.t1[1], 90, 10);
+    say('t1', S.caps ? cap(S.t1) : S.t1, 48, H - 100, 104, {fill:'#fff', maxW:W - 100});
+    say('t2', String(S.t2).toUpperCase(), 52, H - 45, 38, {fill:a, fam:'IBM Plex Mono', maxW:W - 100, shadow:false}); badge('tr'); },
+  shout(){ const [a] = col(); drawPhoto(); vignette();
+    say('t1', cap(S.t1), W / 2, 330, 300, {fill:a, stroke:'#000', sw:.1, align:'center', maxW:W - 120});
+    say('t2', cap(S.t2), W / 2, 450, 90, {fill:'#fff', stroke:'#000', align:'center', maxW:W - 120}); badge('tl'); },
+};
+
+function drawSticker(it){
+  ctx.save(); ctx.translate(it.x, it.y); ctx.rotate(it.rot * Math.PI / 180); ctx.scale(it.size, it.size);
+  let w = 160, h = 160;
+  if (it.kind === 'arrow') {
+    w = 260; h = 120;
+    const p = new Path2D('M-130 -22 L40 -22 L40 -60 L130 0 L40 60 L40 22 L-130 22 Z');
+    ctx.lineJoin = 'round'; ctx.lineWidth = 14; ctx.strokeStyle = '#fff'; ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 16; ctx.stroke(p); ctx.shadowBlur = 0;
+    ctx.fillStyle = it.color; ctx.fill(p);
+  } else if (it.kind === 'circle') {
+    w = h = 240;
+    ctx.lineWidth = 22; ctx.strokeStyle = '#fff'; ctx.beginPath(); ctx.ellipse(0, 0, 110, 110, 0, 0, Math.PI * 2); ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 14; ctx.stroke(); ctx.shadowBlur = 0;
+    ctx.lineWidth = 14; ctx.strokeStyle = it.color; ctx.stroke();
+  } else if (it.kind === 'emoji') {
+    ctx.font = '130px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 18; ctx.fillText(it.txt, 0, 6);
+  } else if (it.kind === 'tag') {
+    ctx.font = '64px Anton'; const tw = ctx.measureText(it.txt).width; w = tw + 60; h = 100;
+    ctx.fillStyle = it.color; ctx.shadowColor = 'rgba(0,0,0,.4)'; ctx.shadowBlur = 14; roundRect(-w / 2, -h / 2, w, h, 12); ctx.fill(); ctx.shadowBlur = 0;
+    ctx.lineWidth = 6; ctx.strokeStyle = '#fff'; ctx.stroke();
+    ctx.fillStyle = it.color === '#ffc917' || it.color === '#ffe600' ? '#141414' : '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(it.txt, 0, 4);
+  }
+  ctx.restore();
+  return { w: w * it.size, h: h * it.size };
+}
+
+function draw(forExport = false){
+  boxes = [];
+  ctx.save(); ctx.clearRect(0, 0, W, H);
+  (DRAW[S.tpl] || DRAW.bold)();
+  items.forEach((it, i) => { const d = drawSticker(it); const r = Math.max(d.w, d.h) / 2; boxes.push({ kind:'item', i, x:it.x - r, y:it.y - r, w:r * 2, h:r * 2 }); });
+  if (!forExport) {
+    if (sel) { const b = boxes.find(b => sel.kind === 'item' ? b.i === sel.i : b.key === sel.key); if (b) { ctx.setLineDash([12, 8]); ctx.lineWidth = 4; ctx.strokeStyle = '#ffc917'; ctx.strokeRect(b.x, b.y, b.w, b.h); ctx.setLineDash([]); } }
+    if ($('safe').checked) {
+      ctx.fillStyle = 'rgba(0,0,0,.8)'; roundRect(W - 150, H - 74, 118, 50, 8); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = '600 34px Archivo'; ctx.textAlign = 'center'; ctx.fillText('10:24', W - 91, H - 36);
+      ctx.fillStyle = 'rgba(255,0,0,.85)'; ctx.fillRect(0, H - 8, W * .4, 8);
+      ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.setLineDash([10, 10]); ctx.lineWidth = 3; ctx.strokeRect(W - 170, H - 94, 158, 90); ctx.setLineDash([]);
+    }
+  }
+  ctx.restore();
+  if (!forExport) previews();
+}
+function previews(){
+  ['pv1', 'pv2'].forEach(id => { const c = $(id), x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(cv, 0, 0, c.width, c.height); });
+}
+
+/* ---------- pointer: drag photo / text / stickers ---------- */
+const stage = $('stage');
+function pt(e){ const r = cv.getBoundingClientRect(); return { x:(e.clientX - r.left) * W / r.width, y:(e.clientY - r.top) * H / r.height }; }
+let drag = null;
+cv.addEventListener('pointerdown', e => {
+  const p = pt(e); cv.setPointerCapture(e.pointerId); stage.classList.add('drag');
+  const hit = [...boxes].reverse().find(b => p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h);
+  if (hit && hit.kind === 'item') { select({kind:'item', i:hit.i}); drag = { what:'item', sx:p.x - items[hit.i].x, sy:p.y - items[hit.i].y }; }
+  else if (hit) { select({kind:'text', key:hit.key}); const o = off[hit.key]; drag = { what:'text', key:hit.key, sx:p.x - o[0], sy:p.y - o[1] }; }
+  else { select(null); drag = { what:'photo', sx:p.x - P.x * (P.flip ? 1 : 1), sy:p.y - P.y }; }
+  draw();
+});
+cv.addEventListener('pointermove', e => {
+  if (!drag) return; const p = pt(e);
+  if (drag.what === 'item') { const it = items[sel.i]; it.x = p.x - drag.sx; it.y = p.y - drag.sy; }
+  else if (drag.what === 'text') off[drag.key] = [p.x - drag.sx, p.y - drag.sy];
+  else { P.x = p.x - drag.sx; P.y = p.y - drag.sy; }
+  draw();
+});
+const end = () => { drag = null; stage.classList.remove('drag'); };
+cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+cv.addEventListener('wheel', e => {
+  e.preventDefault(); const k = e.deltaY < 0 ? 1.06 : 1 / 1.06;
+  if (sel && sel.kind === 'item') { const it = items[sel.i]; it.size = Math.max(.3, Math.min(3, it.size * k)); $('selSize').value = it.size; }
+  else { P.zoom = Math.max(1, Math.min(3, P.zoom * k)); $('zoom').value = P.zoom; }
+  draw();
+}, {passive:false});
+
+function select(s){
+  sel = s; const box = $('selBox');
+  if (!s || s.kind !== 'item') { box.hidden = true; return; }
+  const it = items[s.i]; box.hidden = false;
+  $('selName').textContent = 'Selected: ' + ({arrow:'arrow', circle:'circle', emoji:it.txt, tag:it.txt}[it.kind]);
+  $('selSize').value = it.size; $('selRot').value = it.rot;
+  $('selColor').hidden = it.kind === 'emoji';
+}
+const STICK_COLORS = ['#e8231b', '#ffc917', '#39e75f', '#2f8cff', '#ffffff', '#141414'];
+$('selSize').oninput = e => { if (sel) { items[sel.i].size = +e.target.value; draw(); } };
+$('selRot').oninput = e => { if (sel) { items[sel.i].rot = +e.target.value; draw(); } };
+$('selColor').onclick = () => { if (!sel) return; const it = items[sel.i]; it.color = STICK_COLORS[(STICK_COLORS.indexOf(it.color) + 1) % STICK_COLORS.length]; draw(); };
+$('selDel').onclick = () => { if (!sel) return; items.splice(sel.i, 1); select(null); draw(); };
+$('selDone').onclick = () => { select(null); draw(); };
+document.addEventListener('keydown', e => {
+  if (sel && sel.kind === 'item' && (e.key === 'Delete' || e.key === 'Backspace') && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); $('selDel').click(); }
+});
+
+/* ---------- controls ---------- */
+$('tpls').innerHTML = Object.entries(TEMPLATES).map(([k, t]) => `<button class="tpl" data-t="${k}">${t.name}</button>`).join('');
+$('tpls').onclick = e => {
+  const b = e.target.closest('.tpl'); if (!b) return;
+  const old = TEMPLATES[S.tpl]; S.tpl = b.dataset.t; const t = TEMPLATES[S.tpl];
+  // swap in sample text only if the person hasn't typed their own
+  if (!S.t1 || S.t1 === old.t1) S.t1 = t.t1; if (!S.t2 || S.t2 === old.t2) S.t2 = t.t2;
+  off = { t1:[0,0], t2:[0,0], badge:[0,0] }; sync(); draw(); keep();
+};
+$('colors').innerHTML = COLORS.map(([n, a, b], i) => `<button data-c="${i}" title="${n}" aria-label="${n}" style="background:${a}"><i style="background:${b}"></i></button>`).join('');
+$('colors').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.color = +b.dataset.c; sync(); draw(); keep(); };
+$('stickers').innerHTML = STICKERS.map(([k, t], i) => `<button data-s="${i}" title="Add ${t}">${k === 'tag' ? `<b style="font:16px Anton">${t}</b>` : t}</button>`).join('');
+$('stickers').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return; const [kind, txt] = STICKERS[+b.dataset.s];
+  items.push({ kind, txt, x:W * .62 + (items.length % 4) * 40, y:H * .42 + (items.length % 4) * 30, size:kind === 'emoji' ? 1.1 : 1, rot:kind === 'arrow' ? 150 : kind === 'tag' ? -8 : 0, color:kind === 'tag' ? '#ffc917' : '#e8231b' });
+  select({kind:'item', i:items.length - 1}); draw();
+};
+['t1', 't2'].forEach(k => $(k).oninput = e => { S[k] = e.target.value; draw(); keep(); });
+$('font').onchange = e => { S.font = e.target.value; draw(); keep(); };
+$('caps').onchange = e => { S.caps = e.target.checked; draw(); keep(); };
+$('vig').onchange = e => { S.vig = e.target.checked; draw(); keep(); };
+$('badge').onchange = e => { S.badge = e.target.checked; draw(); keep(); };
+$('safe').onchange = () => draw();
+$('zoom').oninput = e => { P.zoom = +e.target.value; draw(); };
+['bright', 'contrast', 'sat'].forEach(k => $(k).oninput = e => { P[k] = +e.target.value; queueAdj(); });
+$('pop').onclick = () => { Object.assign(P, {bright:1.05, contrast:1.18, sat:1.35}); ['bright', 'contrast', 'sat'].forEach(k => $(k).value = P[k]); queueAdj(); };
+$('flip').onclick = () => { P.flip = !P.flip; draw(); };
+$('reset').onclick = () => { Object.assign(P, {zoom:1, x:0, y:0, flip:false, bright:1, contrast:1, sat:1}); ['zoom', 'bright', 'contrast', 'sat'].forEach(k => $(k).value = P[k]); makeAdj(); draw(); };
+$('title').oninput = e => { const t = e.target.value || 'Your video title'; $('ytTitle').textContent = t; $('ytTitle2').textContent = t; };
+function sync(){
+  document.querySelectorAll('.tpl').forEach(b => b.classList.toggle('on', b.dataset.t === S.tpl));
+  document.querySelectorAll('#colors button').forEach(b => b.classList.toggle('on', +b.dataset.c === S.color));
+  $('colorName').textContent = (COLORS[S.color] || COLORS[0])[0];
+  $('t1').value = S.t1; $('t2').value = S.t2; $('font').value = S.font; $('caps').checked = S.caps; $('vig').checked = S.vig; $('badge').checked = S.badge;
+}
+
+/* ---------- photo input: button, drag & drop, paste ---------- */
+$('pickBtn').onclick = () => $('file').click();
+$('file').onchange = e => { setPhoto(e.target.files[0]); e.target.value = ''; };
+['dragenter', 'dragover'].forEach(t => document.addEventListener(t, e => { e.preventDefault(); stage.classList.add('over'); }));
+['dragleave', 'drop'].forEach(t => document.addEventListener(t, e => { e.preventDefault(); if (t === 'drop' || e.target === document.documentElement) stage.classList.remove('over'); }));
+document.addEventListener('drop', e => { const f = [...(e.dataTransfer?.files || [])].find(f => /^image\//.test(f.type)); if (f) setPhoto(f); });
+document.addEventListener('paste', e => { const f = [...(e.clipboardData?.files || [])].find(f => /^image\//.test(f.type)); if (f) setPhoto(f); });
+
+/* ---------- export: JPEG under YouTube's 2 MB limit ---------- */
+$('saveBtn').onclick = async () => {
+  const btn = $('saveBtn'); btn.disabled = true; const keepSel = sel; sel = null; draw(true);
+  let q = .94, blob;
+  do { blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', q)); q -= .06; } while (blob && blob.size > 1.95e6 && q > .5);
+  sel = keepSel; draw(); btn.disabled = false;
+  if (!blob) { $('info').textContent = "Couldn't save. Try again."; return; }
+  const name = (S.t1 || 'thumbnail').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'thumbnail';
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name + '.jpg'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  $('info').textContent = `Saved ${name}.jpg (${(blob.size / 1e6).toFixed(2)} MB). Upload it in YouTube Studio → Details → Thumbnail.`;
+};
+
+/* ---------- boot ---------- */
+sync(); draw();
+document.fonts.load('100px Anton'); document.fonts.load('100px "Bebas Neue"'); document.fonts.load('900 100px Archivo'); document.fonts.load('600 30px "IBM Plex Mono"');
+document.fonts.ready.then(() => draw());
+setTimeout(draw, 1200);
+</script>
+</body>
+</html>

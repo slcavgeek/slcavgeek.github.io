@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Spotter's Logbook</title>
+<meta name="theme-color" content="#f2f1ec">
+<link rel="icon" href="../plen/icon-192.png">
+<link rel="apple-touch-icon" href="../plen/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Logbook">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2f1ec;--card:#fff;--ink:#141414;--mute:#6b6a64;--line:#dcdad2;--yel:#ffc917;--bar:#2f6bd8;--good:#1f8a4c;--bad:#c8372d}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121211;--card:#1c1c1a;--ink:#f2f1ec;--mute:#a19f97;--line:#2e2d2a;--bar:#6c9cf0}}
+:root[data-theme="dark"]{--bg:#121211;--card:#1c1c1a;--ink:#f2f1ec;--mute:#a19f97;--line:#2e2d2a;--bar:#6c9cf0}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Archivo,system-ui,sans-serif;padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+.mono{font-family:"IBM Plex Mono",monospace}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--ink);padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:10px}
+header h1{font-size:20px;font-weight:900;margin:0;letter-spacing:-.02em;flex:1}
+header h1 b{background:var(--yel);color:#141414;padding:0 6px}
+.wrap{max-width:820px;margin:0 auto;padding:16px}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:6;background:var(--card);border-top:2px solid var(--ink);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs button{flex:1;background:none;border:0;color:var(--mute);font:600 12px Archivo;padding:10px 0 9px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+nav.tabs button .i{font-size:20px;line-height:1}
+nav.tabs button.on{color:var(--ink)}
+nav.tabs button.on .i{transform:scale(1.12)}
+nav.tabs button.add .i{background:var(--yel);color:#141414;border:2px solid var(--ink);border-radius:50%;width:34px;height:34px;display:grid;place-items:center;margin-top:-20px;font-weight:900}
+.btn{font:700 14px Archivo;border:2px solid var(--ink);background:var(--card);color:var(--ink);padding:9px 14px;border-radius:10px;cursor:pointer}
+.btn.y{background:var(--yel);color:#141414}
+.btn.sm{padding:5px 10px;font-size:13px}
+.btn.red{color:var(--bad);border-color:var(--bad)}
+.card{background:var(--card);border:2px solid var(--ink);border-radius:14px;padding:14px}
+h2{font-size:22px;font-weight:900;letter-spacing:-.02em;margin:4px 0 12px}
+h3{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:22px 0 8px;font-family:"IBM Plex Mono",monospace}
+label{display:block;font-weight:700;font-size:13px;margin:12px 0 4px}
+input,select,textarea{width:100%;font:15px Archivo;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--ink)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.hint{color:var(--mute);font-size:12.5px;margin-top:4px}
+.search{display:flex;gap:8px;margin-bottom:12px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.chip{border:1.5px solid var(--line);background:var(--card);border-radius:99px;padding:4px 10px;font:600 12.5px Archivo;cursor:pointer;color:var(--ink)}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.day{font:600 12px "IBM Plex Mono";color:var(--mute);margin:16px 0 6px;text-transform:uppercase;letter-spacing:.06em}
+.spot{display:flex;gap:12px;align-items:center;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px;cursor:pointer}
+.spot:hover{border-color:var(--ink)}
+.thumb{width:64px;height:48px;border-radius:8px;background:var(--line) center/cover;flex:none;display:grid;place-items:center;font-size:20px}
+.spot .t{flex:1;min-width:0}
+.spot .reg{font:600 15px "IBM Plex Mono"}
+.spot .sub{color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tag{font:600 11px "IBM Plex Mono";border:1.5px solid var(--ink);padding:1px 6px;border-radius:6px;white-space:nowrap}
+.tag.new{background:var(--yel);color:#141414}
+.empty{text-align:center;color:var(--mute);padding:50px 16px}
+.empty .big{font-size:46px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.tile{background:var(--card);border:2px solid var(--ink);border-radius:14px;padding:12px 14px}
+.tile .n{font-size:34px;font-weight:900;letter-spacing:-.03em;line-height:1.05}
+.tile .l{font-size:12.5px;color:var(--mute);font-weight:600}
+.tile.hero{background:var(--yel);color:#141414}.tile.hero .l{color:#3d3a2a}
+.bars{background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:6px 14px}
+.bar{display:grid;grid-template-columns:minmax(90px,38%) 1fr 34px;gap:10px;align-items:center;padding:6px 0;font-size:14px}
+.bar .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .tr{height:12px;position:relative}
+.bar .f{position:absolute;left:0;top:0;bottom:0;background:var(--bar);border-radius:0 4px 4px 0;min-width:3px}
+.bar .v{text-align:right;font:600 13px "IBM Plex Mono"}
+.months{display:flex;align-items:flex-end;gap:4px;height:120px;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:12px 12px 26px;position:relative}
+.months .m{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;position:relative}
+.months .m i{display:block;background:var(--bar);border-radius:4px 4px 0 0;min-height:2px}
+.months .m i.z{background:var(--line)}
+.months .m span{position:absolute;bottom:-20px;left:0;right:0;text-align:center;font:10px "IBM Plex Mono";color:var(--mute)}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.badge{background:var(--card);border:2px solid var(--ink);border-radius:14px;padding:12px;text-align:center}
+.badge .e{font-size:34px}
+.badge .nm{font-weight:900;margin-top:4px}
+.badge .d{font-size:12.5px;color:var(--mute)}
+.badge.locked{border-style:dashed;border-color:var(--line)}
+.badge.locked .e{filter:grayscale(1);opacity:.35}
+.badge .p{height:6px;background:var(--line);border-radius:3px;margin-top:8px;overflow:hidden}
+.badge .p i{display:block;height:100%;background:var(--ink)}
+.modal{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;border:2px solid var(--ink);padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+@media (min-width:700px){.modal{align-items:center}.sheet{border-radius:18px}}
+.sheet img{width:100%;border-radius:12px;display:block;margin-bottom:10px}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:6px 10px;font-size:14px;margin:10px 0}
+.kv b{color:var(--mute);font-weight:600}
+.toast{position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top));transform:translateX(-50%);z-index:30;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:12px;font-weight:700;display:flex;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.3);animation:pop .35s ease;max-width:calc(100% - 32px)}
+.toast .e{font-size:28px}
+@keyframes pop{from{transform:translate(-50%,-30px);opacity:0}}
+.photoPick{border:2px dashed var(--line);border-radius:12px;padding:16px;text-align:center;cursor:pointer;color:var(--mute);font-weight:600}
+.photoPick img{max-width:100%;max-height:220px;border-radius:8px;display:block;margin:0 auto}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.tailrow{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.tailrow:last-child{border:0}
+</style>
+</head>
+<body>
+<header>
+  <h1>Spotter's <b>Logbook</b></h1>
+  <a class="btn sm" href="../plen/">Plen ✈</a>
+</header>
+
+<main class="wrap" id="view"></main>
+
+<nav class="tabs" id="tabs">
+  <button data-v="log"><span class="i">📒</span>Log</button>
+  <button data-v="stats"><span class="i">📊</span>Stats</button>
+  <button data-v="add" class="add"><span class="i">+</span>Add</button>
+  <button data-v="badges"><span class="i">🏅</span>Badges</button>
+  <button data-v="more"><span class="i">⚙️</span>More</button>
+</nav>
+
+<datalist id="dlTypes"></datalist>
+<datalist id="dlAirlines"></datalist>
+<datalist id="dlAirports"></datalist>
+
+<script>
+'use strict';
+const PLEN_API = 'https://script.google.com/macros/s/AKfycbx49VpJQFGhCdUu7W6QjJfGwxucFo3uc5ZMg_zu_DQy4xZJJ63iL2A8ha8kaBrVmRo/exec';
+
+/* ---------- aircraft catalog: [name, category, pattern] — first match wins ---------- */
+const TYPES = [
+  ['F-35 Lightning II','military',/f-?35/],['F-22 Raptor','military',/f-?22\b|raptor/],['F-16 Fighting Falcon','military',/f-?16\b|viper/],
+  ['F-15 Eagle','military',/f-?15\b|strike eagle/],['F/A-18 Hornet','military',/f\/?a-?18|hornet/],['A-10 Warthog','military',/\ba-?10\b|warthog/],
+  ['B-52 Stratofortress','military',/b-?52/],['B-1 Lancer','military',/b-?1b|lancer/],['B-2 Spirit','military',/\bb-2\b/],
+  ['C-17 Globemaster','military',/c-?17\b|globemaster/],['C-5 Galaxy','military',/\bc-?5\b|c-?5m|galaxy/],['C-130 Hercules','military',/c-?130|hercules/],
+  ['KC-135 Stratotanker','military',/kc-?135|stratotanker/],['KC-46 Pegasus','military',/kc-?46|pegasus/],['V-22 Osprey','military',/v-?22|osprey/],
+  ['T-38 Talon','military',/t-?38/],['UH-60 Black Hawk','heli',/uh-?60|black ?hawk|hh-?60/],['CH-47 Chinook','heli',/ch-?47|chinook/],['CH-46 Sea Knight','heli',/ch-?46|sea ?knight/],['AH-64 Apache','heli',/ah-?64|apache/],
+  ['Airbus H125/H130','heli',/h12[05]\b|h130|as-?350|ec-?130|a-?star/],['Airbus H135/H145','heli',/h1[34]5|ec-?1[34]5|bk-?117/],
+  ['Bell helicopter','heli',/\bbell\b|b?(206|407|412|429|505)\b(?!.*(boeing|airbus))/],['Robinson helicopter','heli',/robinson|\br(22|44|66)\b/],
+  ['Leonardo AW helicopter','heli',/aw-?1\d\d|agusta/],['Sikorsky S-76/S-92','heli',/s-?76|s-?92/],['Helicopter','heli',/heli|chopper/],
+  ['Gulfstream','bizjet',/gulf|\bg-?(iv|v|[2-8]\d\d)\b|glf|g650|g700|g800/],['Global Express','bizjet',/global|bd-?700|gl[5-8]t/],
+  ['Challenger','bizjet',/challenger|cl-?3[05]0/],['Citation','bizjet',/citation|\bc(5[0-6]\d|68\d|700|750)\b|\bcj[1-4]|latitude|longitude|sovereign/],
+  ['Learjet','bizjet',/lear|\blj\d\d/],['Falcon (Dassault)','bizjet',/dassault|\bfalcon\b|fa[5-9]x|f2th|f900|f7x|f8x|f10x/],
+  ['Phenom / Praetor','bizjet',/phenom|praetor|legacy|e5[05]p/],['HondaJet','bizjet',/honda|ha-?420/],['Pilatus PC-24','bizjet',/pc-?24/],
+  ['Cirrus Vision Jet','bizjet',/vision|sf-?50/],['Embraer E-Jet E2','regional',/e(175|190|195)-?e2|e2\b/],
+  ['Embraer E175','regional',/e-?17[05]|erj-?17|e75/],['Embraer E190/E195','regional',/e-?19[05]|erj-?19|e90|e95/],
+  ['Embraer ERJ-145','regional',/erj|e-?1[34]5/],['CRJ-200','regional',/crj-?[12]00|crj-?2\b|cr2/],['CRJ-700','regional',/crj-?7|cr7/],
+  ['CRJ-900','regional',/crj-?9|cr9/],['CRJ','regional',/crj|bombardier|canadair/],['Dash 8 / Q400','prop',/dash|q[1-4]00|dh8/],
+  ['ATR 42/72','prop',/atr/],['Pilatus PC-12','prop',/pc-?12/],['King Air','prop',/king ?air|\bbe(20|30|35|9\d)\b|b350/],
+  ['Cessna Caravan','prop',/caravan|c208/],['Airbus A220','narrow',/a-?22\d|bcs[13]|cs[13]00/],['Airbus A318','narrow',/a-?318/],
+  ['Airbus A319','narrow',/a-?319|a19n/],['Airbus A320','narrow',/a-?320|a20n/],['Airbus A321','narrow',/a-?321|a21n|xlr/],
+  ['Airbus A300/A310','wide',/a-?30[06]|a-?310|beluga/],['Airbus A330','wide',/a-?33\d|a33[89]/],['Airbus A340','wide',/a-?34\d/],
+  ['Airbus A350','wide',/a-?35\d|a35k/],['Airbus A380','wide',/a-?38\d|superjumbo/],['Boeing 717','narrow',/\b(b-?)?717\b|b712/],
+  ['Boeing 727','narrow',/\b727|b72\d/],['Boeing 737 MAX','narrow',/max|b3[89]m|7m[89]|737-?([789]|10)\b|b37m/],
+  ['Boeing 737 NG','narrow',/73[6789]\b|737-?[6789]00|b73[6789]|\bng\b/],['Boeing 737 Classic','narrow',/73[345]\b|737-?[345]00|b73[345]/],
+  ['Boeing 737','narrow',/737/],['Boeing 747','wide',/74[78]|b74|jumbo|queen/],['Boeing 757','narrow',/75[73]|b75|75\d\b/],
+  ['Boeing 767','wide',/76[4-7]|b76/],['Boeing 777','wide',/77[7wlxf]|b77|777/],['Boeing 787','wide',/78[789]|b78|dreamliner/],
+  ['MD-11','wide',/md-?11/],['MD-80/90','narrow',/md-?[89]\d/],['DC-10','wide',/dc-?10/],['DC-9','narrow',/dc-?9/],
+  ['Cirrus SR20/SR22','ga',/cirrus|sr-?2[02]/],['Cessna (piston)','ga',/cessna|c-?1[5-8]\d|c-?2[01]\d/],['Piper','ga',/piper|pa-?\d\d|cherokee|archer|warrior|seminole/],
+  ['Beechcraft Bonanza/Baron','ga',/bonanza|baron|be(33|35|36|55|58)/],['Diamond','ga',/diamond|da-?[24]\d/],['Mooney','ga',/mooney/]
+];
+const CAT = {narrow:'Narrowbody',wide:'Widebody',regional:'Regional jet',prop:'Turboprop',bizjet:'Business jet',ga:'Small plane',heli:'Helicopter',military:'Military',other:'Other'};
+const TYPE_SUGGEST = ['Airbus A220-300','Airbus A319','Airbus A320','Airbus A320neo','Airbus A321','Airbus A321neo','Airbus A330-900','Airbus A350-900','Airbus A380',
+  'Boeing 737-700','Boeing 737-800','Boeing 737-900ER','Boeing 737 MAX 8','Boeing 737 MAX 9','Boeing 747-8F','Boeing 757-200','Boeing 767-300ER','Boeing 777-200ER','Boeing 777-300ER','Boeing 787-9',
+  'Embraer E175','Embraer E190','CRJ-200','CRJ-700','CRJ-900','Dash 8 Q400','MD-11F','Gulfstream G650','Citation CJ3','Challenger 350','Learjet 75','Pilatus PC-12','King Air 350','Cessna 172',
+  'Airbus H125','Airbus H130','Airbus H135','Bell 407','C-17 Globemaster','KC-135','C-130','F-35','F-16','UH-60 Black Hawk'];
+const AIRLINES = ['Delta','Southwest','United','American','Alaska','SkyWest','Allegiant','Breeze','Frontier','Spirit','JetBlue','Hawaiian','Sun Country','Avelo',
+  'Contour','Republic','Envoy','Horizon','Air Canada','WestJet','Aeroméxico','Volaris','KLM','Air France','Lufthansa','British Airways','Korean Air',
+  'FedEx','UPS','Amazon Air','Atlas Air','Kalitta','DHL','Private','Charter','US Air Force','Air National Guard','US Army','Life Flight','Utah Highway Patrol'];
+const CARGO = /fedex|ups|amazon|atlas|kalitta|dhl|cargolux|western global|ameriflight|cargo/i;
+const AIRPORTS = ['KSLC','KPVU','KOGD','KHIF','KSGU','KCDC','KLGU','KBTF','KSPK','U42','KHCR','KHND','KLAS','KDEN','KPHX','KLAX','KSEA','KBOI'];
+
+function typeInfo(raw){
+  const s = String(raw||'').trim(); if (!s) return {key:'', name:'', cat:'other'};
+  const l = s.toLowerCase();
+  for (const [name, cat, re] of TYPES) if (re.test(l)) return {key:name, name, cat};
+  return {key:s.toUpperCase(), name:s, cat:'other'};
+}
+const airlineKey = a => { const s = String(a||'').trim(); if (!s) return ''; const hit = AIRLINES.find(x => x.toLowerCase() === s.toLowerCase()); return hit || s.replace(/\b\w/g, c => c.toUpperCase()); };
+
+/* ---------- storage: sightings in localStorage, photos in IndexedDB ---------- */
+const KEY = 'logbook_v1';
+let LOG = [];
+try { LOG = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { LOG = []; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(LOG)); } catch (e) { toast('⚠️', 'Couldn\'t save. Storage might be full.'); } };
+const pref = (k, v) => { try { if (v === undefined) return localStorage.getItem('logbook_' + k); localStorage.setItem('logbook_' + k, v); } catch {} };
+
+let idb = null;
+const idbReady = new Promise(res => {
+  try { const r = indexedDB.open('logbook', 1); r.onupgradeneeded = () => r.result.createObjectStore('photos');
+    r.onsuccess = () => { idb = r.result; res(); }; r.onerror = () => res(); } catch { res(); }
+});
+const photoStore = mode => idb.transaction('photos', mode).objectStore('photos');
+const putPhoto = (id, blob) => new Promise(res => { if (!idb) return res(false); const r = photoStore('readwrite').put(blob, id); r.onsuccess = () => res(true); r.onerror = () => res(false); });
+const delPhoto = id => { if (idb) try { photoStore('readwrite').delete(id); } catch {} };
+const urls = {};
+const getPhoto = id => new Promise(res => { if (urls[id]) return res(urls[id]); if (!idb) return res(null);
+  const r = photoStore('readonly').get(id); r.onsuccess = () => { if (!r.result) return res(null); urls[id] = URL.createObjectURL(r.result); res(urls[id]); }; r.onerror = () => res(null); });
+async function photoUrl(s){ if (!s.photo) return null; if (/^https:\/\//.test(s.photo)) return s.photo; return getPhoto(s.photo); }
+
+function shrink(file, max = 1000){
+  return new Promise((res, rej) => {
+    const img = new Image(); const u = URL.createObjectURL(file);
+    img.onload = () => { const k = Math.min(1, max / Math.max(img.width, img.height)); const c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(u); c.toBlob(b => b ? res(b) : rej(), 'image/jpeg', .82); };
+    img.onerror = () => { URL.revokeObjectURL(u); rej(new Error('That file isn\'t a photo I can read.')); };
+    img.src = u;
+  });
+}
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const today = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+const nice = d => { const t = new Date(d + 'T12:00'); return isNaN(t) ? d : t.toLocaleDateString(undefined, {weekday:'short', month:'short', day:'numeric', year:'numeric'}); };
+const countBy = (arr, f) => { const m = new Map(); arr.forEach(x => { const k = f(x); if (k) m.set(k, (m.get(k) || 0) + 1); }); return [...m].sort((a, b) => b[1] - a[1]); };
+const sorted = () => [...LOG].sort((a, b) => (b.date + (b.time||'')).localeCompare(a.date + (a.time||'')) || b.created - a.created);
+function toast(e, msg){ const t = document.createElement('div'); t.className = 'toast'; t.innerHTML = `<span class="e">${e}</span><span>${msg}</span>`; document.body.append(t); setTimeout(() => t.remove(), 3200); }
+
+/* ---------- badges ---------- */
+function stats(list = LOG){
+  const types = new Set(), airlines = new Set(), airports = new Set(), regs = new Map(), days = new Map(), cats = new Set();
+  let photos = 0, cargo = 0, plen = 0;
+  list.forEach(s => {
+    const t = typeInfo(s.type); if (t.key) types.add(t.key); cats.add(t.cat);
+    const a = airlineKey(s.airline); if (a) airlines.add(a); if (CARGO.test(s.airline || '')) cargo++;
+    if (s.airport) airports.add(s.airport.toUpperCase());
+    if (s.reg) regs.set(s.reg, (regs.get(s.reg) || 0) + 1);
+    days.set(s.date, (days.get(s.date) || 0) + 1);
+    if (s.photo) photos++; if (s.plenId) plen++;
+  });
+  const ds = [...days.keys()].sort(); let streak = 0, run = 0, prev = null;
+  ds.forEach(d => { const t = new Date(d + 'T12:00').getTime(); run = prev && Math.round((t - prev) / 864e5) === 1 ? run + 1 : 1; streak = Math.max(streak, run); prev = t; });
+  const has = re => list.some(s => re.test(typeInfo(s.type).key));
+  return { n:list.length, types, airlines, airports, regs, days, cats, photos, cargo, plen, streak,
+    bigDay: Math.max(0, ...days.values()), maxReg: Math.max(0, ...regs.values()),
+    slc: list.filter(s => (s.airport || '').toUpperCase() === 'KSLC').length, has };
+}
+const BADGES = [
+  ['first','🛫','First Spot','Log your first plane', S => [S.n, 1]],
+  ['ten','✈️','Getting Hooked','10 spots', S => [S.n, 10]],
+  ['fifty','📸','Regular','50 spots', S => [S.n, 50]],
+  ['hundred','💯','Century','100 spots', S => [S.n, 100]],
+  ['250','🦅','Hawkeye','250 spots', S => [S.n, 250]],
+  ['500','👑','Legend','500 spots', S => [S.n, 500]],
+  ['types10','🧩','Type Collector','10 different aircraft types', S => [S.types.size, 10]],
+  ['types25','🗂️','Type Master','25 different aircraft types', S => [S.types.size, 25]],
+  ['air5','🎨','Livery Hunter','5 different airlines', S => [S.airlines.size, 5]],
+  ['air15','🌍','World Tour','15 different airlines', S => [S.airlines.size, 15]],
+  ['apt3','🗺️','Explorer','Spot at 3 airports', S => [S.airports.size, 3]],
+  ['apt10','🚗','Road Trip','Spot at 10 airports', S => [S.airports.size, 10]],
+  ['slc','🏔️','Home Turf','25 spots at KSLC', S => [S.slc, 25]],
+  ['bigday','🔥','Big Day','10 spots in one day', S => [S.bigDay, 10]],
+  ['streak3','📅','On a Roll','Spot 3 days in a row', S => [S.streak, 3]],
+  ['streak7','🗓️','Dedicated','Spot 7 days in a row', S => [S.streak, 7]],
+  ['heavy','🐘','Heavy Metal','Spot a widebody', S => [S.cats.has('wide') ? 1 : 0, 1]],
+  ['queen','👸','Queen of the Skies','Spot a Boeing 747', S => [S.has(/747/) ? 1 : 0, 1]],
+  ['a380','🐳','Superjumbo','Spot an Airbus A380', S => [S.has(/A380/) ? 1 : 0, 1]],
+  ['mil','🎖️','Fast Mover','Spot a military aircraft', S => [S.cats.has('military') ? 1 : 0, 1]],
+  ['heli','🚁','Whirlybird','Spot a helicopter', S => [S.cats.has('heli') ? 1 : 0, 1]],
+  ['biz','💼','Fancy','Spot a business jet', S => [S.cats.has('bizjet') ? 1 : 0, 1]],
+  ['prop','🌀','Prop Head','Spot a turboprop', S => [S.cats.has('prop') ? 1 : 0, 1]],
+  ['cargo','📦','Box Hauler','Spot 5 cargo planes', S => [S.cargo, 5]],
+  ['again','👋','Old Friend','See the same tail twice', S => [S.maxReg, 2]],
+  ['groupie','💛','Groupie','See the same tail 5 times', S => [S.maxReg, 5]],
+  ['photo','🖼️','Photographer','10 spots with photos', S => [S.photos, 10]],
+  ['plen','🟨','Plen Spotter','Bring a spot over from Plen', S => [S.plen, 1]],
+];
+const earned = S => new Set(BADGES.filter(b => { const [v, goal] = b[4](S); return v >= goal; }).map(b => b[0]));
+function celebrate(before){
+  const now = earned(stats()); let i = 0;
+  BADGES.forEach(b => { if (now.has(b[0]) && !before.has(b[0])) setTimeout(() => toast(b[1], 'Badge unlocked: ' + b[2] + '!'), 400 + 1500 * i++); });
+}
+
+/* ---------- views ---------- */
+let view = 'log', filter = {q:'', cat:''};
+function go(v, arg){
+  view = v; document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  scrollTo(0, 0); ({log:vLog, stats:vStats, add:vAdd, badges:vBadges, more:vMore, edit:vAdd}[v] || vLog)(arg);
+}
+$('#tabs').onclick = e => { const b = e.target.closest('button'); if (b) go(b.dataset.v); };
+
+function match(s){
+  const q = filter.q.trim().toLowerCase(), t = typeInfo(s.type);
+  if (filter.cat && t.cat !== filter.cat) return false;
+  if (!q) return true;
+  return [s.reg, s.type, t.name, s.airline, s.airport, s.notes, s.date].some(x => String(x || '').toLowerCase().includes(q));
+}
+function vLog(){
+  const v = $('#view');
+  if (!LOG.length) { v.innerHTML = `<div class="empty"><div class="big">📒</div><h2>Your logbook is empty</h2>
+    <p>Every plane you spot goes here. Tail numbers, types, airlines, all of it.</p>
+    <div class="acts" style="justify-content:center"><button class="btn y" onclick="go('add')">Log your first plane</button>
+    <button class="btn" onclick="go('more')">Import from Plen</button></div></div>`; return; }
+  const cats = [...new Set(LOG.map(s => typeInfo(s.type).cat))];
+  v.innerHTML = `<div class="search"><input id="q" type="search" placeholder="Search tail, type, airline, airport…" value="${esc(filter.q)}"></div>
+    <div class="chips"><button class="chip ${filter.cat ? '' : 'on'}" data-c="">All ${LOG.length}</button>${cats.map(c => `<button class="chip ${filter.cat === c ? 'on' : ''}" data-c="${c}">${CAT[c]}</button>`).join('')}</div>
+    <div id="list"></div>`;
+  $('#q').oninput = e => { filter.q = e.target.value; drawList(); };
+  v.querySelector('.chips').onclick = e => { const c = e.target.closest('.chip'); if (!c) return; filter.cat = c.dataset.c; vLog(); };
+  drawList();
+}
+function drawList(){
+  const list = sorted().filter(match), el = $('#list');
+  if (!list.length) { el.innerHTML = `<div class="empty">Nothing matches that.</div>`; return; }
+  const firstSeen = new Map(); [...LOG].sort((a, b) => (a.date + (a.time||'')).localeCompare(b.date + (b.time||'')) || a.created - b.created).forEach(s => { const k = typeInfo(s.type).key; if (k && !firstSeen.has(k)) firstSeen.set(k, s.id); });
+  let html = '', day = '';
+  list.slice(0, 400).forEach(s => {
+    if (s.date !== day) { day = s.date; html += `<div class="day">${esc(nice(day))}</div>`; }
+    const t = typeInfo(s.type), n = s.reg ? LOG.filter(x => x.reg === s.reg).length : 0;
+    html += `<div class="spot" data-id="${s.id}"><div class="thumb" data-ph="${s.id}">${s.photo ? '' : '✈'}</div>
+      <div class="t"><div class="reg">${esc(s.reg || '—')} ${firstSeen.get(t.key) === s.id ? '<span class="tag new">NEW TYPE</span>' : ''} ${n > 1 ? `<span class="tag">×${n}</span>` : ''}</div>
+      <div class="sub">${esc([t.name, airlineKey(s.airline), s.airport].filter(Boolean).join(' · '))}</div></div></div>`;
+  });
+  el.innerHTML = html + (list.length > 400 ? `<p class="hint">Showing the newest 400. Search to find older ones.</p>` : '');
+  el.onclick = e => { const c = e.target.closest('.spot'); if (c) detail(c.dataset.id); };
+  el.querySelectorAll('[data-ph]').forEach(async d => { const s = LOG.find(x => x.id === d.dataset.ph); const u = s && await photoUrl(s); if (u) d.style.backgroundImage = `url("${u}")`; });
+}
+
+async function detail(id){
+  const s = LOG.find(x => x.id === id); if (!s) return;
+  const t = typeInfo(s.type), u = await photoUrl(s), same = s.reg ? LOG.filter(x => x.reg === s.reg).sort((a, b) => a.date.localeCompare(b.date)) : [];
+  const m = document.createElement('div'); m.className = 'modal';
+  m.innerHTML = `<div class="sheet">${u ? `<img src="${esc(u)}" alt="">` : ''}
+    <h2 class="mono" style="margin:0">${esc(s.reg || 'No tail number')}</h2>
+    <div class="kv"><b>Type</b><span>${esc(s.type || '—')}${t.cat !== 'other' && t.name !== s.type ? ` <span class="hint">(${esc(t.name)})</span>` : ''}</span>
+    <b>Kind</b><span>${CAT[t.cat]}</span><b>Airline</b><span>${esc(s.airline || '—')}</span><b>Airport</b><span>${esc(s.airport || '—')}</span>
+    <b>When</b><span>${esc(nice(s.date))}${s.time ? ' · ' + esc(s.time) : ''}</span>${s.notes ? `<b>Notes</b><span>${esc(s.notes)}</span>` : ''}
+    ${same.length > 1 ? `<b>Seen</b><span>${same.length} times. First on ${esc(nice(same[0].date))}</span>` : ''}
+    ${s.plenId ? `<b>From</b><span><a href="../plen/#/post/${encodeURIComponent(s.plenId)}" style="color:inherit">your Plen post</a></span>` : ''}</div>
+    <div class="acts"><button class="btn y" data-a="edit">Edit</button><button class="btn" data-a="close">Close</button><span style="flex:1"></span><button class="btn red" data-a="del">Delete</button></div></div>`;
+  m.onclick = e => {
+    const a = e.target.dataset.a;
+    if (e.target === m || a === 'close') m.remove();
+    if (a === 'edit') { m.remove(); go('edit', id); }
+    if (a === 'del' && confirm('Delete this spot?')) { LOG = LOG.filter(x => x.id !== id); if (s.photo && !/^https/.test(s.photo)) delPhoto(s.photo); save(); m.remove(); go(view === 'more' ? 'more' : 'log'); }
+  };
+  document.body.append(m);
+}
+
+function vAdd(editId){
+  const s = editId ? LOG.find(x => x.id === editId) : null;
+  let blob = null, removePhoto = false;
+  $('#view').innerHTML = `<h2>${s ? 'Edit spot' : 'Log a plane'}</h2>
+  <form id="f" class="card" autocomplete="off">
+    <div class="photoPick" id="pick">${s && s.photo ? '<span>Loading photo…</span>' : '📷 Add a photo (optional)'}</div>
+    <input type="file" id="file" accept="image/*" hidden>
+    <div class="row"><div><label for="reg">Tail number</label><input id="reg" class="mono" placeholder="N245NV" maxlength="12" value="${esc(s?.reg || '')}"></div>
+    <div><label for="airport">Airport</label><input id="airport" class="mono" list="dlAirports" placeholder="KSLC" maxlength="6" value="${esc(s?.airport || pref('airport') || 'KSLC')}"></div></div>
+    <div id="seen" class="hint"></div>
+    <label for="type">Aircraft type</label><input id="type" list="dlTypes" placeholder="Boeing 737-800" maxlength="60" value="${esc(s?.type || '')}">
+    <div id="typeHint" class="hint"></div>
+    <label for="airline">Airline / operator</label><input id="airline" list="dlAirlines" placeholder="Delta" maxlength="60" value="${esc(s?.airline || '')}">
+    <div class="row"><div><label for="date">Date</label><input id="date" type="date" value="${esc(s?.date || today())}" required></div>
+    <div><label for="time">Time <span class="hint">(optional)</span></label><input id="time" type="time" value="${esc(s?.time || '')}"></div></div>
+    <label for="notes">Notes</label><textarea id="notes" rows="2" maxlength="500" placeholder="Landed 34R, special livery, go-around…">${esc(s?.notes || '')}</textarea>
+    <div class="acts"><button class="btn y" type="submit">${s ? 'Save changes' : 'Add to logbook'}</button>${s ? '<button class="btn" type="button" id="cancel">Cancel</button>' : ''}</div>
+  </form>`;
+  const pick = $('#pick'), file = $('#file');
+  const showPic = u => { pick.innerHTML = `<img src="${esc(u)}" alt=""><div class="acts" style="justify-content:center"><button class="btn sm" type="button" id="rm">Remove photo</button></div>`;
+    $('#rm').onclick = e => { e.stopPropagation(); blob = null; removePhoto = true; pick.innerHTML = '📷 Add a photo (optional)'; }; };
+  if (s && s.photo) photoUrl(s).then(u => u ? showPic(u) : (pick.innerHTML = '📷 Add a photo (optional)'));
+  pick.onclick = e => { if (e.target.id !== 'rm') file.click(); };
+  file.onchange = async () => { const f = file.files[0]; if (!f) return;
+    try { blob = await shrink(f); removePhoto = false; showPic(URL.createObjectURL(blob)); } catch (err) { toast('⚠️', err.message || 'Couldn\'t read that photo.'); } };
+  const reg = $('#reg'), type = $('#type');
+  const hint = () => { const t = typeInfo(type.value); $('#typeHint').textContent = type.value.trim() ? (t.cat === 'other' ? 'New to me. It still counts!' : `Counts as: ${t.name} (${CAT[t.cat]})`) : ''; };
+  const seen = () => { const r = reg.value.trim().toUpperCase(); const n = r ? LOG.filter(x => x.reg === r && x.id !== editId) : [];
+    $('#seen').textContent = n.length ? `👋 You've seen ${r} ${n.length} time${n.length > 1 ? 's' : ''} before. Last: ${nice(n.sort((a, b) => b.date.localeCompare(a.date))[0].date)}` : '';
+    if (n.length && !type.value) { type.value = n[0].type || ''; $('#airline').value = $('#airline').value || n[0].airline || ''; hint(); } };
+  type.oninput = hint; reg.oninput = () => { reg.value = reg.value.toUpperCase().replace(/\s/g, ''); seen(); }; reg.onchange = seen; hint(); seen();
+  if (s) $('#cancel').onclick = () => go('log');
+  $('#f').onsubmit = async e => {
+    e.preventDefault();
+    const before = earned(stats());
+    const rec = s || { id: uid(), created: Date.now() };
+    Object.assign(rec, { reg: reg.value.trim().toUpperCase(), airport: $('#airport').value.trim().toUpperCase(), type: type.value.trim(),
+      airline: $('#airline').value.trim(), date: $('#date').value || today(), time: $('#time').value, notes: $('#notes').value.trim() });
+    if (!rec.reg && !rec.type) { toast('✋', 'Add at least a tail number or a type.'); return; }
+    if (removePhoto && rec.photo) { if (!/^https/.test(rec.photo)) delPhoto(rec.photo); delete rec.photo; }
+    if (blob) { await idbReady; const pid = 'p_' + rec.id + '_' + Date.now(); if (await putPhoto(pid, blob)) { if (rec.photo && !/^https/.test(rec.photo)) delPhoto(rec.photo); rec.photo = pid; } else toast('⚠️', 'Saved, but the photo couldn\'t be stored on this device.'); }
+    if (!s) LOG.push(rec);
+    if (rec.airport) pref('airport', rec.airport);
+    save(); toast('✅', s ? 'Saved.' : `${rec.reg || rec.type} logged!`); celebrate(before);
+    if (s) go('log'); else vAdd();
+  };
+}
+
+function bars(rows, max = 6){
+  if (!rows.length) return '<div class="hint">Nothing yet.</div>';
+  const top = rows.slice(0, max), hi = top[0][1];
+  return `<div class="bars">${top.map(([k, v]) => `<div class="bar" title="${esc(k)}: ${v} spot${v > 1 ? 's' : ''}"><span class="nm">${esc(k)}</span><span class="tr"><i class="f" style="width:${(v / hi * 100).toFixed(1)}%"></i></span><span class="v">${v}</span></div>`).join('')}</div>`;
+}
+function vStats(){
+  const v = $('#view');
+  if (!LOG.length) { v.innerHTML = `<div class="empty"><div class="big">📊</div><h2>No stats yet</h2><p>Log some planes and this fills up.</p><button class="btn y" onclick="go('add')">Log a plane</button></div>`; return; }
+  const S = stats(), thisYear = String(new Date().getFullYear()), yr = LOG.filter(s => s.date.startsWith(thisYear)).length;
+  const months = []; const d = new Date(); d.setDate(1);
+  for (let i = 11; i >= 0; i--) { const m = new Date(d.getFullYear(), d.getMonth() - i, 1); const key = m.getFullYear() + '-' + String(m.getMonth() + 1).padStart(2, '0');
+    months.push([key, m.toLocaleDateString(undefined, {month:'narrow'}), LOG.filter(s => s.date.startsWith(key)).length, m.toLocaleDateString(undefined, {month:'long', year:'numeric'})]); }
+  const mhi = Math.max(1, ...months.map(m => m[2]));
+  const topTail = [...S.regs].sort((a, b) => b[1] - a[1])[0];
+  v.innerHTML = `<h2>Your stats</h2>
+  <div class="tiles">
+    <div class="tile hero"><div class="n">${S.n}</div><div class="l">spots logged</div></div>
+    <div class="tile"><div class="n">${S.regs.size}</div><div class="l">different tails</div></div>
+    <div class="tile"><div class="n">${S.types.size}</div><div class="l">aircraft types</div></div>
+    <div class="tile"><div class="n">${S.airlines.size}</div><div class="l">airlines</div></div>
+    <div class="tile"><div class="n">${S.airports.size}</div><div class="l">airports</div></div>
+    <div class="tile"><div class="n">${earned(S).size}<span style="font-size:18px;color:var(--mute)">/${BADGES.length}</span></div><div class="l">badges</div></div>
+  </div>
+  <h3>Spots per month · last 12 months</h3>
+  <div class="months">${months.map(([k, l, n, full]) => `<div class="m" title="${esc(full)}: ${n} spot${n === 1 ? '' : 's'}"><i class="${n ? '' : 'z'}" style="height:${n ? Math.max(4, n / mhi * 100) : 2}%"></i><span>${esc(l)}</span></div>`).join('')}</div>
+  <p class="hint">${yr} spot${yr === 1 ? '' : 's'} in ${thisYear} · best day: ${S.bigDay} · longest streak: ${S.streak} day${S.streak === 1 ? '' : 's'}${topTail && topTail[1] > 1 ? ` · most seen tail: <b class="mono">${esc(topTail[0])}</b> (${topTail[1]}×)` : ''}</p>
+  <h3>Top aircraft types</h3>${bars(countBy(LOG, s => typeInfo(s.type).name))}
+  <h3>Top airlines</h3>${bars(countBy(LOG, s => airlineKey(s.airline)))}
+  <h3>Airports</h3>${bars(countBy(LOG, s => (s.airport || '').toUpperCase()))}
+  <h3>Kinds of aircraft</h3>${bars(countBy(LOG, s => CAT[typeInfo(s.type).cat]), 9)}
+  <h3>Tails you keep seeing</h3>
+  <div class="bars">${[...S.regs].filter(r => r[1] > 1).sort((a, b) => b[1] - a[1]).slice(0, 10).map(([r, n]) => `<div class="tailrow" data-r="${esc(r)}"><span class="mono">${esc(r)}</span><span class="hint">${esc(typeInfo((LOG.find(s => s.reg === r) || {}).type).name)} · ${n}×</span></div>`).join('') || '<div class="hint" style="padding:8px 0">No repeats yet. Keep spotting!</div>'}</div>`;
+  v.querySelectorAll('.tailrow').forEach(r => r.onclick = () => { filter = {q: r.dataset.r, cat: ''}; go('log'); });
+}
+
+function vBadges(){
+  const S = stats(), got = earned(S);
+  $('#view').innerHTML = `<h2>Badges <span class="hint" style="font-size:15px">${got.size} of ${BADGES.length}</span></h2>
+  <div class="badges">${BADGES.map(([id, e, nm, d, f]) => { const [val, goal] = f(S), ok = got.has(id);
+    return `<div class="badge ${ok ? '' : 'locked'}"><div class="e">${e}</div><div class="nm">${esc(nm)}</div><div class="d">${esc(d)}</div>
+      ${!ok && goal > 1 ? `<div class="p" title="${Math.min(val, goal)} of ${goal}"><i style="width:${Math.min(100, val / goal * 100)}%"></i></div><div class="d mono">${Math.min(val, goal)}/${goal}</div>` : ''}</div>`; }).join('')}</div>`;
+}
+
+function vMore(){
+  $('#view').innerHTML = `<h2>More</h2>
+  <div class="card"><b>🟨 Bring in your Plen posts</b><p class="hint">Type your Plen username. Your posts become logbook spots with their photos. Posts you already brought in get skipped.</p>
+    <div class="search"><input id="plenUser" placeholder="your Plen username" value="${esc(pref('plenUser') || '')}" autocapitalize="off"><button class="btn y" id="plenGo">Import</button></div><div id="plenMsg" class="hint"></div></div>
+  <div class="card" style="margin-top:12px"><b>💾 Backup</b><p class="hint">Your logbook lives only on this device. Save a backup file once in a while, or to move it to another phone or computer.</p>
+    <div class="acts"><button class="btn" id="exp">Save backup</button><button class="btn" id="imp">Load backup</button><button class="btn" id="csv">Export spreadsheet (.csv)</button></div>
+    <input type="file" id="impFile" accept=".json,application/json" hidden></div>
+  <div class="card" style="margin-top:12px"><b>🌓 Theme</b><div class="acts"><button class="btn sm" data-th="">Auto</button><button class="btn sm" data-th="light">Light</button><button class="btn sm" data-th="dark">Dark</button></div></div>
+  <div class="card" style="margin-top:12px"><b>📲 Put it on your home screen</b><p class="hint">iPhone: Safari → Share → Add to Home Screen. Android: ⋮ menu → Add to Home screen.</p></div>
+  <div class="acts"><button class="btn red" id="wipe">Erase everything</button></div>
+  <p class="hint" style="margin-top:20px">Made by <a href="../" style="color:inherit">SLC Aviation</a>. Log on, avgeeks.</p>`;
+  $('#plenGo').onclick = importPlen;
+  $('#exp').onclick = exportJSON; $('#imp').onclick = () => $('#impFile').click(); $('#impFile').onchange = importJSON; $('#csv').onclick = exportCSV;
+  document.querySelectorAll('[data-th]').forEach(b => b.onclick = () => { setTheme(b.dataset.th); });
+  $('#wipe').onclick = async () => { if (!confirm('Erase your WHOLE logbook on this device? Save a backup first if you want it.')) return; if (prompt('Type ERASE to confirm') !== 'ERASE') return;
+    LOG.forEach(s => s.photo && !/^https/.test(s.photo) && delPhoto(s.photo)); LOG = []; save(); go('log'); };
+}
+function setTheme(t){ if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; pref('theme', t); }
+if (pref('theme')) document.documentElement.dataset.theme = pref('theme');
+
+async function plen(action, data){
+  const r = await fetch(PLEN_API, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({action, ...data})});
+  const j = await r.json(); if (j.error) throw new Error(j.error); return j.data;
+}
+async function importPlen(){
+  const name = $('#plenUser').value.trim().replace(/^@/, '').toLowerCase(), msg = $('#plenMsg'), btn = $('#plenGo');
+  if (!name) return; pref('plenUser', name); btn.disabled = true; msg.textContent = 'Looking you up…';
+  try {
+    const p = await plen('profile', {username: name}); if (!p) throw new Error(`No Plen spotter called @${name}.`);
+    const all = []; let before = '';
+    for (let i = 0; i < 40; i++) { msg.textContent = `Grabbing posts… ${all.length}`; const page = await plen('feed', {userId: p.id, before}); if (!page || !page.length) break; all.push(...page); before = page[page.length - 1].created_at; if (page.length < 15) break; }
+    const have = new Set(LOG.map(s => s.plenId).filter(Boolean)), bef = earned(stats()); let n = 0;
+    all.forEach(post => { if (have.has(post.id) || !(post.reg || post.aircraft || post.image)) return; const d = new Date(post.created_at);
+      LOG.push({ id: uid(), created: Date.now() + n, plenId: post.id, reg: (post.reg || '').toUpperCase(), airport: (post.airport || '').toUpperCase(), type: post.aircraft || '',
+        airline: post.airline || '', date: isNaN(d) ? today() : new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10), time: '', notes: post.text || '',
+        photo: /^https:\/\/lh3\.googleusercontent\.com\//.test(post.image || '') ? post.image.replace(/=w\d+$/, '=w1000') : undefined }); n++; });
+    save(); msg.textContent = n ? `✅ Brought in ${n} spot${n > 1 ? 's' : ''} from @${name}.` : `You're all caught up. Nothing new from @${name}.`;
+    celebrate(bef);
+  } catch (e) { msg.textContent = '⚠️ ' + (e.message || 'Couldn\'t reach Plen.'); }
+  btn.disabled = false;
+}
+const download = (blob, name) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
+async function exportJSON(){
+  await idbReady; const photos = {};
+  for (const s of LOG) if (s.photo && !/^https/.test(s.photo) && idb) {
+    const b = await new Promise(res => { const r = photoStore('readonly').get(s.photo); r.onsuccess = () => res(r.result); r.onerror = () => res(null); });
+    if (b) photos[s.photo] = await new Promise(res => { const f = new FileReader(); f.onload = () => res(f.result); f.readAsDataURL(b); });
+  }
+  download(new Blob([JSON.stringify({app:'slcav-logbook', v:1, saved:new Date().toISOString(), log:LOG, photos})], {type:'application/json'}), `logbook-${today()}.json`);
+}
+async function importJSON(e){
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text()); if (!d || !Array.isArray(d.log)) throw 0;
+    await idbReady; const have = new Set(LOG.map(s => s.id)), bef = earned(stats()); let n = 0;
+    for (const s of d.log) { if (!s || typeof s !== 'object' || have.has(s.id)) continue;
+      const rec = { id: String(s.id || uid()), created: +s.created || Date.now(), reg: String(s.reg || '').slice(0, 12), airport: String(s.airport || '').slice(0, 6), type: String(s.type || '').slice(0, 60),
+        airline: String(s.airline || '').slice(0, 60), date: /^\d{4}-\d\d-\d\d$/.test(s.date) ? s.date : today(), time: /^\d\d:\d\d$/.test(s.time || '') ? s.time : '', notes: String(s.notes || '').slice(0, 500) };
+      if (s.plenId) rec.plenId = String(s.plenId);
+      if (typeof s.photo === 'string') { if (/^https:\/\/lh3\.googleusercontent\.com\//.test(s.photo)) rec.photo = s.photo;
+        else if (d.photos && /^data:image\/(jpeg|png|webp);base64,/.test(d.photos[s.photo] || '')) { const b = await (await fetch(d.photos[s.photo])).blob(); if (await putPhoto(s.photo, b)) rec.photo = s.photo; } }
+      LOG.push(rec); n++; }
+    save(); toast('✅', `Loaded ${n} spot${n === 1 ? '' : 's'}.`); celebrate(bef); go('log');
+  } catch { toast('⚠️', 'That isn\'t a logbook backup file.'); }
+  e.target.value = '';
+}
+function exportCSV(){
+  const q = v => { let s = String(v ?? ''); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+  const rows = [['Date','Time','Tail','Type','Counts as','Kind','Airline','Airport','Notes']].concat(sorted().map(s => { const t = typeInfo(s.type); return [s.date, s.time, s.reg, s.type, t.name, CAT[t.cat], s.airline, s.airport, s.notes]; }));
+  download(new Blob([rows.map(r => r.map(q).join(',')).join('\n')], {type:'text/csv'}), `logbook-${today()}.csv`);
+}
+
+/* ---------- boot ---------- */
+$('#dlTypes').innerHTML = TYPE_SUGGEST.map(t => `<option value="${esc(t)}">`).join('');
+$('#dlAirlines').innerHTML = AIRLINES.map(t => `<option value="${esc(t)}">`).join('');
+$('#dlAirports').innerHTML = AIRPORTS.map(t => `<option value="${esc(t)}">`).join('');
+idbReady.then(() => go('log'));
+</script>
+</body>
+</html>
